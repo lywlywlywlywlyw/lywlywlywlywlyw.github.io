@@ -1,5 +1,7 @@
 # Academic Pages 模板文件结构与修改指南
 
+> **2026 改版说明**：新的纯静态站点位于 [`site/`](site/)，由 `.github/workflows/pages.yml` 发布；旧 Jekyll / Academic Pages 代码保留在原位置仅作内容备份与对照，不再参与部署。新站的使用、替换标记与部署说明见 [`site/README.md`](site/README.md)。
+
 ## 核心文件与目录
 
 ### 配置文件

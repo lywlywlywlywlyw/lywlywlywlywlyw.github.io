@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>简历 · 刘一苇</title>
+  <meta name="description" content="刘一苇（Yiwei Liu）的简历：教育背景、实习经历、技能、竞赛获奖与项目经历。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#fbfbf8" id="theme-color">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/cv/">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="简历 · 刘一苇 / CV · Yiwei Liu">
+  <meta property="og:description" content="人工智能与自适应系统硕士：教育背景、实习经历、技能、竞赛与项目。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/cv/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../assets/css/base.css">
+
+  <!-- Apply saved language / theme before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var params = new URLSearchParams(window.location.search);
+      var allowed = { lang: ["zh", "en"], theme: ["light", "dark"] };
+      ["lang", "theme"].forEach(function (key) {
+        var value = params.get(key);
+        if (allowed[key].indexOf(value) === -1) {
+          try { value = localStorage.getItem(key); } catch (e) { value = null; }
+        }
+        if (allowed[key].indexOf(value) !== -1) {
+          d.setAttribute("data-" + key, value);
+          if (key === "lang") d.setAttribute("lang", value === "zh" ? "zh-CN" : "en");
+        }
+      });
+    })();
+  </script>
+
+  <script src="../assets/js/main.js" defer></script>
+</head>
+
+<!--
+  【这里替换成你自己的信息】
+  - 教育 / 实习 / 技能 / 获奖 / 项目：直接修改下方双语段落
+  - 头像：替换 /assets/img/profile.jpg 与 profile.webp
+  - 邮箱：搜索 yl889@sussex.ac.uk
+  - 博客入口：首页 index.html 的「博客入口」注释
+-->
+<body class="cv-page" data-title-zh="简历 · 刘一苇" data-title-en="CV · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AI · CV · AGENTS</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="./" aria-current="page">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+        <button class="tool-button" id="theme-toggle" type="button" aria-label="切换为深色模式">深色</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="cv">
+
+    <!-- ── CV hero ──────────────────────────────────────────────────────── -->
+    <!-- 【这里替换成你自己的信息】简历标题 / 简介 / 更新时间 -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Curriculum Vitae
+      </p>
+      <h1>
+        <span class="lang-zh">简历</span>
+        <span class="lang-en">CV</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">教育背景、实习经历、技能、竞赛与项目。</span>
+        <span class="lang-en">Education, internships, skills, awards and projects.</span>
+      </p>
+      <p class="page-hero__updated">
+        <span class="lang-zh">更新于 2026.01</span>
+        <span class="lang-en">Last updated Jan 2026</span>
+      </p>
+
+      <div class="page-hero__actions">
+        <button class="btn btn-primary" type="button" data-print title="在浏览器打印对话框中选择“另存为 PDF”">
+          <span class="lang-zh">打印 / 导出 PDF</span>
+          <span class="lang-en">Print / Save PDF</span>
+        </button>
+        <a class="btn btn-ghost" href="../">
+          <span class="lang-zh">返回首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a class="btn btn-ghost" href="mailto:yl889@sussex.ac.uk">
+          Email <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ── 01 Research interests ───────────────────────────────────────── -->
+    <section class="section" id="research">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">01 / <span class="lang-zh">研究</span><span class="lang-en">Research</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">研究兴趣</span>
+            <span class="lang-en">Research interests</span>
+          </h2>
+        </div>
+        <div class="section-body">
+          <ul class="chip-list">
+            <li class="chip"><span class="lang-zh">智能体（Agent）</span><span class="lang-en">Agents</span></li>
+            <li class="chip"><span class="lang-zh">工作流（Workflow）与编排</span><span class="lang-en">Workflow orchestration</span></li>
+            <li class="chip"><span class="lang-zh">检索增强生成（RAG）</span><span class="lang-en">RAG (retrieval-augmented generation)</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 02 Education ────────────────────────────────────────────────── -->
+    <!-- 【这里替换成你自己的信息】教育背景（学校 / 专业 / 时间 / 课程 / 论文） -->
+    <section class="section" id="education">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">02 / <span class="lang-zh">教育</span><span class="lang-en">Education</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">教育背景</span>
+            <span class="lang-en">Education</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <ol class="timeline">
+
+            <li class="timeline-item">
+              <div class="timeline-date">2024.09 – 2026.01</div>
+              <div class="timeline-body">
+                <h3>
+                  <span class="lang-zh">萨塞克斯大学</span>
+                  <span class="lang-en">University of Sussex</span>
+                </h3>
+                <p class="timeline-org">
+                  <span class="lang-zh">人工智能与自适应系统 · 硕士</span>
+                  <span class="lang-en">M.S. in Artificial Intelligence and Adaptive Systems</span>
+                </p>
+                <ul class="bullet-list">
+                  <li>
+                    <span class="lang-zh"><strong>核心课程：</strong>图像处理、自然语言处理、机器学习、动物与机器智能、智能系统技术、自适应系统、Python 编程</span>
+                    <span class="lang-en"><strong>Core courses:</strong> Image Processing, Natural Language Processing, Machine Learning, Intelligence in Animals and Machines, Intelligent Systems Techniques, Adaptive Systems, Python Programming</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh"><strong>毕业论文：</strong>Multi-Branch 3D Brain Tumor Segmentation: Integrating VAE Reconstruction and Uncertainty Quantification for Enhanced Clinical Decision Support</span>
+                    <span class="lang-en"><strong>Thesis:</strong> Multi-Branch 3D Brain Tumor Segmentation: Integrating VAE Reconstruction and Uncertainty Quantification for Enhanced Clinical Decision Support</span>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="timeline-item">
+              <div class="timeline-date">2020.09 – 2024.06</div>
+              <div class="timeline-body">
+                <h3>
+                  <span class="lang-zh">烟台大学</span>
+                  <span class="lang-en">Yantai University</span>
+                </h3>
+                <p class="timeline-org">
+                  <span class="lang-zh">智能科学与技术 · 学士</span>
+                  <span class="lang-en">B.S. in Intelligent Science and Technology</span>
+                </p>
+                <ul class="bullet-list">
+                  <li>
+                    <span class="lang-zh"><strong>GPA：</strong>3.21/5.0（83.84/100）</span>
+                    <span class="lang-en"><strong>GPA:</strong> 3.21/5.0 (83.84/100)</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh"><strong>毕业论文：</strong>基于深度学习的用户表情识别系统</span>
+                    <span class="lang-en"><strong>Thesis:</strong> User Facial Expression Recognition System Based on Deep Learning</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh"><strong>校内经历：</strong>蓝翼青年志愿者协会副会长，组织开展数十次志愿服务活动</span>
+                    <span class="lang-en"><strong>Activities:</strong> Vice President of a volunteer association; organized dozens of volunteering events</span>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 03 Internships ──────────────────────────────────────────────── -->
+    <!-- 【这里替换成你自己的信息】实习 / 工作经历 -->
+    <section class="section" id="experience">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">03 / <span class="lang-zh">经历</span><span class="lang-en">Experience</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">实习经历</span>
+            <span class="lang-en">Internships</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <ol class="timeline">
+
+            <li class="timeline-item">
+              <div class="timeline-date">2025.11 – 2026.01</div>
+              <div class="timeline-body">
+                <h3>
+                  <span class="lang-zh">海康威视 - 海康机器人</span>
+                  <span class="lang-en">Hikvision Robotics</span>
+                </h3>
+                <p class="timeline-org">
+                  <span class="lang-zh">产品技术支持工程师（AI 应用开发）</span>
+                  <span class="lang-en">Product Technical Support Engineer (AI Application Development)</span>
+                </p>
+                <ul class="bullet-list">
+                  <li>
+                    <span class="lang-zh">基于 YOLO 的器具智能分类识别系统（货架/料车/托盘等约 45 类）；负责数据标注规范、数据清洗、迁移学习与超参数优化，结合数据增强提升识别效果</span>
+                    <span class="lang-en">Developed a YOLO-based equipment classification system (~45 categories). Defined labeling rules, cleaned datasets, fine-tuned a pretrained YOLO model and optimized hyperparameters with augmentation</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh">使用 FastAPI 搭建推理服务与 RESTful API，提供批量识别接口与 Web 可视化界面</span>
+                    <span class="lang-en">Built inference services and RESTful APIs with FastAPI; provided batch recognition APIs and a web visualization interface</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh">将识别结果接入 AMR 问答机器人，结合内部文档知识库，支持基于 RAG 的业务问答场景</span>
+                    <span class="lang-en">Integrated results into an AMR Q&amp;A assistant with internal document knowledge base to support RAG-based business Q&amp;A</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh">开发 MaaS 平台 Excel 智能分析系统（Flask Web + SSE），实现万条级记录批量处理/分类，支持 Plotly 交互看板与 ReportLab PDF 报告生成</span>
+                    <span class="lang-en">Built an Excel intelligent analysis system on MaaS (Flask Web + SSE) for large-scale batch processing, with Plotly dashboards and ReportLab PDF report generation</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh">维护企业智能知识库平台（澜智/MaaS），参与知识库建立、上传、分类管理与文档整理</span>
+                    <span class="lang-en">Maintained enterprise knowledge base platforms (LanZhi/MaaS): building, uploading, categorizing, and documentation organization</span>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="timeline-item">
+              <div class="timeline-date">2023.07 – 2023.08</div>
+              <div class="timeline-body">
+                <h3>
+                  <span class="lang-zh">山东诺瑞特智能科技有限公司</span>
+                  <span class="lang-en">Shandong Norite Intelligent Technology Co., Ltd.</span>
+                </h3>
+                <p class="timeline-org">
+                  <span class="lang-zh">软件技术开发工程师</span>
+                  <span class="lang-en">Software Development Engineer</span>
+                </p>
+                <ul class="bullet-list">
+                  <li>
+                    <span class="lang-zh">参与智能热水器控制器软件开发，提出并参与设计语音控制原型，集成语音识别 API 实现指令解析与语音反馈</span>
+                    <span class="lang-en">Contributed to smart water heater controller development; proposed a voice-control prototype integrating a speech recognition API for command parsing and voice feedback</span>
+                  </li>
+                  <li>
+                    <span class="lang-zh">设计 OCR 智能发票识别原型方案，自动读取票据信息并写入 ERP 管理系统</span>
+                    <span class="lang-en">Designed an OCR invoice recognition prototype to extract fields and write into an ERP system</span>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 04 Skills ───────────────────────────────────────────────────── -->
+    <section class="section" id="skills">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">04 / <span class="lang-zh">技能</span><span class="lang-en">Skills</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">技能</span>
+            <span class="lang-en">Skills</span>
+          </h2>
+        </div>
+
+        <div class="section-body skills-layout">
+          <ul class="chip-list">
+            <li class="chip">Python / PyTorch</li>
+            <li class="chip">FastAPI / Flask</li>
+            <li class="chip">Computer Vision</li>
+            <li class="chip">RAG</li>
+            <li class="chip">Coze / Dify</li>
+            <li class="chip">Plotly</li>
+            <li class="chip">Git</li>
+          </ul>
+
+          <ul class="bullet-list">
+            <li>
+              <span class="lang-zh"><strong>Kaggle Expert：</strong>Kaggle 排名 835 of 200,422</span>
+              <span class="lang-en"><strong>Kaggle Expert:</strong> Rank 835 of 200,422</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>编程/框架：</strong>Python（PyTorch）、C、R、MySQL</span>
+              <span class="lang-en"><strong>Programming:</strong> Python (PyTorch), C, R, MySQL</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>英语：</strong>CET-6，硕士期间全英文授课，能够无障碍阅读英文技术文档</span>
+              <span class="lang-en"><strong>English:</strong> CET-6; fully English-taught master program; able to read technical documentation fluently</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>学术服务：</strong>IEEE SMC 2025（CCF C 类）会议审稿人</span>
+              <span class="lang-en"><strong>Academic Service:</strong> Reviewer for IEEE SMC 2025 (CCF-C)</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>智能体平台：</strong>Coze、Dify；擅长提示词工程与工作流设计并与 Python 程序结合</span>
+              <span class="lang-en"><strong>Agent Platforms:</strong> Coze, Dify; prompt engineering and workflow design integrated with Python</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>RPA：</strong>影刀高级 RPA 技能证书</span>
+              <span class="lang-en"><strong>RPA:</strong> Certified (Yingdao advanced)</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>版本控制：</strong>Git（分支管理、合并策略、冲突解决），具备团队协作与开源协作经验</span>
+              <span class="lang-en"><strong>Version Control:</strong> Git (branching, merging, conflict resolution) with team and open-source collaboration experience</span>
+            </li>
+            <li>
+              <span class="lang-zh"><strong>数据科学：</strong>数据预处理、特征工程、EDA、建模与可视化（pandas、Plotly 等）</span>
+              <span class="lang-en"><strong>Data Science:</strong> preprocessing, feature engineering, EDA, modeling, and visualization (pandas/Plotly)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 05 Awards ───────────────────────────────────────────────────── -->
+    <section class="section" id="awards">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">05 / <span class="lang-zh">获奖</span><span class="lang-en">Awards</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">竞赛获奖</span>
+            <span class="lang-en">Awards</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <ul class="award-list">
+            <li class="award-item">
+              <span class="award-index">01</span>
+              <p>
+                <span class="lang-zh">Kaggle Yale/UNC-CH - Geophysical Waveform Inversion 团队银牌（Top 5%，60/1388）</span>
+                <span class="lang-en">Kaggle Yale/UNC-CH - Geophysical Waveform Inversion, Team Silver (Top 5%, 60/1388)</span>
+              </p>
+            </li>
+            <li class="award-item">
+              <span class="award-index">02</span>
+              <p>
+                <span class="lang-zh">Kaggle ARC Prize 2025 个人铜牌（Top 8%，109/1454）</span>
+                <span class="lang-en">Kaggle ARC Prize 2025, Individual Bronze (Top 8%, 109/1454)</span>
+              </p>
+            </li>
+            <li class="award-item">
+              <span class="award-index">03</span>
+              <p>
+                <span class="lang-zh">Kaggle BirdCLEF+ 2025 个人铜牌（Top 9%，168/2025）</span>
+                <span class="lang-en">Kaggle BirdCLEF+ 2025, Individual Bronze (Top 9%, 168/2025)</span>
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 06 Projects ─────────────────────────────────────────────────── -->
+    <section class="section" id="projects">
+      <div class="container section-inner">
+        <div class="section-head">
+          <p class="section-label">06 / <span class="lang-zh">项目</span><span class="lang-en">Projects</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">项目经历</span>
+            <span class="lang-en">Projects</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <div class="project-detail-grid">
+
+            <article class="project-detail" id="project-1">
+              <div class="project-detail__head">
+                <span class="project-index">01</span>
+                <span class="project-tags"><span class="tag">Coze</span><span class="tag">Workflow</span><span class="tag">TTS</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于 Coze 平台的小说推文视频生成系统</span>
+                <span class="lang-en">Novel-to-Video Generation System (Coze)</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">构建多节点协同工作流：第二人称转换、智能分镜、图像生成、语音合成等，实现从小说文本到剪映草稿的自动化生成</span>
+                  <span class="lang-en">Built a multi-stage workflow (second-person rewriting, storyboard generation, text-to-image prompts, TTS) to automatically generate CapCut drafts from novels</span>
+                </li>
+                <li>
+                  <span class="lang-zh">设计分镜生成与提示词构造流程，集成语音合成与图像生成节点，并通过剪映插件自动创建草稿并批量处理</span>
+                  <span class="lang-en">Designed the storyboard and prompt-construction flow, integrated TTS and image-generation nodes, and used a CapCut plugin to create drafts in batches</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-2">
+              <div class="project-detail__head">
+                <span class="project-index">02</span>
+                <span class="project-tags"><span class="tag">Dify</span><span class="tag">Prompt</span><span class="tag">Workflow</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于 Dify 平台的智能小红书内容创作专家系统</span>
+                <span class="lang-en">Xiaohongshu Content Creation Expert System (Dify)</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">通过提示词工程与工作流实现从主题输入到图文内容的自动化生成</span>
+                  <span class="lang-en">Implemented an automated workflow from topic input to full content generation via prompt engineering and workflow orchestration</span>
+                </li>
+                <li>
+                  <span class="lang-zh">集成搜索/文案生成/图像生成/封面排版等节点，提升内容曝光与互动</span>
+                  <span class="lang-en">Integrated search, copywriting, image-generation and cover-layout nodes to improve content reach and engagement</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-3">
+              <div class="project-detail__head">
+                <span class="project-index">03</span>
+                <span class="project-tags"><span class="tag">ML</span><span class="tag">RL</span><span class="tag">scikit-learn</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于机器学习的国际象棋与基于强化学习的奇偶游戏智能决策系统</span>
+                <span class="lang-en">Chess Move Classification &amp; Odd-Even Game Decision Making</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">决策树/KNN 等模型对国际象棋走法分类，从 FEN 提取 15 个特征，测试集准确率 84%，ROC AUC 0.9126</span>
+                  <span class="lang-en">Trained decision tree / KNN models for chess move classification; extracted 15 features from FEN, achieved 84% accuracy and ROC AUC 0.9126</span>
+                </li>
+                <li>
+                  <span class="lang-zh">强化学习框架：Value Iteration 与 Q-learning 求解奇偶游戏，Value Iteration 2 次迭代收敛；Q-learning 3000 轮训练达到 80% 策略一致性</span>
+                  <span class="lang-en">Built a reinforcement learning framework (Value Iteration, Q-learning) for odd-even games; fast convergence and 80% policy consistency after 3000 episodes</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-4">
+              <div class="project-detail__head">
+                <span class="project-index">04</span>
+                <span class="project-tags"><span class="tag">OpenCV</span><span class="tag">CV</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于计算机视觉的颜色矩阵识别系统</span>
+                <span class="lang-en">Color Matrix Recognition (Computer Vision)</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">HSV 空间鲁棒颜色识别 + 自适应阈值/形态学处理，实现 4×4 彩色矩阵定位与识别</span>
+                  <span class="lang-en">Implemented a robust 4×4 color matrix recognition pipeline with HSV-based classification, adaptive thresholding, and morphology</span>
+                </li>
+                <li>
+                  <span class="lang-zh">四点透视变换校正 + 黑色标记点自动检测与筛选，提升在倾斜/畸变场景下的准确性</span>
+                  <span class="lang-en">Added perspective correction via four-point transform and marker detection to improve robustness under viewpoint distortions</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-5">
+              <div class="project-detail__head">
+                <span class="project-index">05</span>
+                <span class="project-tags"><span class="tag">ML</span><span class="tag">Forecasting</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">共享单车需求预测</span>
+                <span class="lang-en">Bike Sharing Demand Forecasting</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">构建时间/天气/节假日等特征工程，对比随机森林与 SVM，使用网格搜索优化超参数，输出需求预测支持调度</span>
+                  <span class="lang-en">Engineered temporal/weather/holiday features; compared Random Forest vs SVM, tuned hyperparameters via grid search for demand forecasting</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-6">
+              <div class="project-detail__head">
+                <span class="project-index">06</span>
+                <span class="project-tags"><span class="tag">KMeans</span><span class="tag">pandas</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">电商广告投放效果分析与客户细分</span>
+                <span class="lang-en">E-commerce Ad Performance Analytics &amp; Customer Segmentation</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">OneHotEncoder + MinMaxScaler 处理 889 个渠道 13 维特征，KMeans 聚类并用轮廓系数选择 4 类（0.502），识别高转化/精准/流量/低效渠道，为投放优化提供依据</span>
+                  <span class="lang-en">Processed 889 channels with 13-dim features; used OneHotEncoder and MinMaxScaler; applied KMeans and selected k=4 via Silhouette Score (0.502), identifying high-conversion, precise, traffic and low-efficiency channels to guide ad optimization</span>
+                </li>
+              </ul>
+            </article>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 原站没有已发布论文，如需增加 publications，可复制上面的 .section 结构。 -->
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://kaggle.com/evansussex" target="_blank" rel="noopener noreferrer">Kaggle</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

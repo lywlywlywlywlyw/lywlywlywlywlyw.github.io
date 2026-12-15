@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刘一苇 · 个人主页</title>
+  <meta name="description" content="刘一苇（Yiwei Liu）的个人主页：计算机视觉、自然语言处理与医学影像分析，以及 Agent、Workflow 与 RAG 的工程化实践。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#fbfbf8" id="theme-color">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/">
+
+  <!-- Open Graph / link previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="刘一苇 · Yiwei Liu">
+  <meta property="og:description" content="计算机视觉、自然语言处理与医学影像分析；关注 Agent、Workflow 与 RAG 的工程化落地。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="assets/img/manifest.json">
+
+  <link rel="preload" as="image" href="assets/img/profile.webp" type="image/webp">
+  <link rel="stylesheet" href="assets/css/base.css">
+
+  <!-- Apply saved language / theme before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var params = new URLSearchParams(window.location.search);
+      var allowed = { lang: ["zh", "en"], theme: ["light", "dark"] };
+      ["lang", "theme"].forEach(function (key) {
+        var value = params.get(key);
+        if (allowed[key].indexOf(value) === -1) {
+          try { value = localStorage.getItem(key); } catch (e) { value = null; }
+        }
+        if (allowed[key].indexOf(value) !== -1) {
+          d.setAttribute("data-" + key, value);
+          if (key === "lang") d.setAttribute("lang", value === "zh" ? "zh-CN" : "en");
+        }
+      });
+    })();
+  </script>
+
+  <script src="assets/js/main.js" defer></script>
+</head>
+
+<!--
+  【这里替换成你自己的信息】
+  - 姓名 / 身份 / 简介：搜索「刘一苇」「Yiwei Liu」「yl889@sussex.ac.uk」
+  - 社交链接：搜索 github.com/lywlywlywlywlyw、kaggle.com/evansussex
+  - 项目清单：搜索「project-card」，共 6 张卡片
+  - 头像：替换 assets/img/profile.jpg 与 assets/img/profile.webp
+  - 博客入口：搜索「博客入口」，原站未发现真实博客链接，默认以注释保留
+  - 简历页：cv/index.html
+-->
+<body class="home" data-title-zh="刘一苇 · 个人主页" data-title-en="Yiwei Liu · Home">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <!-- 【这里替换成你自己的信息】站点名称 / 头像 -->
+      <a class="brand" href="./" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AI · CV · AGENTS</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#about">
+          <span class="lang-zh">关于</span>
+          <span class="lang-en">About</span>
+        </a>
+        <a href="#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+        <button class="tool-button" id="theme-toggle" type="button" aria-label="切换为深色模式">深色</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+    <!-- 【这里替换成你自己的信息】首屏身份、姓名、方向简介 -->
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <p class="eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="lang-zh">人工智能与自适应系统硕士 · 萨塞克斯大学</span>
+          <span class="lang-en">M.S. in Artificial Intelligence and Adaptive Systems · University of Sussex</span>
+        </p>
+
+        <h1 id="hero-title">
+          <span class="lang-zh">刘一苇</span>
+          <span class="lang-en">Yiwei Liu</span>
+        </h1>
+
+        <p class="hero__role">
+          <span class="lang-zh">关注计算机视觉、自然语言处理与医学影像分析，也做 Agent、Workflow 与 RAG 的工程化落地。</span>
+          <span class="lang-en">Working on computer vision, natural language processing and medical image analysis, with a focus on making agents, workflows and RAG practical.</span>
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn-primary" href="cv/">
+            <span class="lang-zh">查看简历</span>
+            <span class="lang-en">View CV</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <!-- 【这里替换成你自己的信息】GitHub 主页 -->
+          <a class="btn btn-ghost" href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+          <!-- 【这里替换成你自己的信息】邮箱 -->
+          <a class="btn btn-ghost" href="mailto:yl889@sussex.ac.uk">
+            Email <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <p class="hero__meta">
+          <span>
+            <span class="lang-zh">杭州，中国</span>
+            <span class="lang-en">Hangzhou, China</span>
+          </span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>
+            <span class="lang-zh">萨塞克斯大学</span>
+            <span class="lang-en">University of Sussex</span>
+          </span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>he/him</span>
+        </p>
+      </div>
+
+      <figure class="hero-figure">
+        <picture>
+          <source srcset="assets/img/profile.webp" type="image/webp">
+          <img src="assets/img/profile.jpg" width="720" height="1196" alt="刘一苇 / Yiwei Liu" decoding="async">
+        </picture>
+      </figure>
+    </section>
+
+    <!-- ── About ────────────────────────────────────────────────────────── -->
+    <section class="section" id="about">
+      <div class="container section-inner">
+
+        <div class="section-head">
+          <p class="section-label">01 / <span class="lang-zh">关于</span><span class="lang-en">About</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">关于我</span>
+            <span class="lang-en">About me</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <div class="about-grid">
+
+            <!-- 【这里替换成你自己的信息】个人简介（中 / 英） -->
+            <div class="about-text prose reveal">
+              <div class="lang-zh">
+                <p>我叫刘一苇，目前就读于萨塞克斯大学人工智能与自适应系统硕士项目。</p>
+                <p>我的研究方向主要围绕计算机视觉、自然语言处理与医学影像分析，同时关注智能体、工作流与检索增强生成的工程化落地。</p>
+              </div>
+              <div class="lang-en">
+                <p>I am Yiwei Liu, currently pursuing an M.S. in Artificial Intelligence and Adaptive Systems at the University of Sussex.</p>
+                <p>My interests focus on Computer Vision, Natural Language Processing and Medical Image Analysis, and I also work on practical, reproducible engineering for Agents, Workflow orchestration, and RAG.</p>
+              </div>
+
+              <h3 class="subhead">
+                <span class="lang-zh">研究兴趣</span>
+                <span class="lang-en">Research interests</span>
+              </h3>
+
+              <ul class="interest-grid">
+                <li class="interest">
+                  <span class="interest__title">Computer Vision</span>
+                  <span class="interest__desc">Representation / detection / segmentation</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">Medical Imaging</span>
+                  <span class="interest__desc">Analysis for real clinical scenarios</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">AI Applications</span>
+                  <span class="interest__desc">Reproducible &amp; deployable systems</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">Agent</span>
+                  <span class="interest__desc">Tool-use &amp; multi-step tasks</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">Workflow</span>
+                  <span class="interest__desc">Orchestration / reliability</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">RAG</span>
+                  <span class="interest__desc">Retrieval + grounding</span>
+                </li>
+              </ul>
+
+              <p class="focus-line">
+                <span class="lang-zh"><strong>当前关注：</strong>Agent + Workflow + RAG 在真实场景中的可靠性与可复现性。</span>
+                <span class="lang-en"><strong>Current focus:</strong> reliability and reproducibility of Agent + Workflow + RAG in real scenarios.</span>
+              </p>
+
+              <p class="about-note">
+                <span class="lang-zh"><a href="cv/">快速入口</a>：你可以在 CV 页面查看我的教育背景、实习经历、项目与竞赛信息。</span>
+                <span class="lang-en"><a href="cv/">Quick links</a>: you can find my education, internships, projects, and competition results on the CV page.</span>
+              </p>
+            </div>
+
+            <aside class="profile-card reveal" aria-label="个人信息">
+              <p class="profile-card__name">
+                <span class="lang-zh">刘一苇</span>
+                <span class="lang-en">Yiwei Liu</span>
+              </p>
+              <p class="profile-card__role">
+                <span class="lang-zh">人工智能与自适应系统硕士</span>
+                <span class="lang-en">M.S. student in Artificial Intelligence and Adaptive Systems</span>
+              </p>
+
+              <dl class="profile-meta">
+                <div>
+                  <dt><span class="lang-zh">位置</span><span class="lang-en">Location</span></dt>
+                  <dd><span class="lang-zh">杭州，中国</span><span class="lang-en">Hangzhou, China</span></dd>
+                </div>
+                <div>
+                  <dt><span class="lang-zh">单位</span><span class="lang-en">Affiliation</span></dt>
+                  <dd><span class="lang-zh">萨塞克斯大学</span><span class="lang-en">University of Sussex</span></dd>
+                </div>
+                <div>
+                  <dt><span class="lang-zh">代词</span><span class="lang-en">Pronouns</span></dt>
+                  <dd>he/him</dd>
+                </div>
+              </dl>
+
+              <div class="profile-links">
+                <a href="mailto:yl889@sussex.ac.uk">Email ↗</a>
+                <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a href="https://kaggle.com/evansussex" target="_blank" rel="noopener noreferrer">Kaggle ↗</a>
+                <a href="cv/"><span class="lang-zh">简历</span><span class="lang-en">CV</span> →</a>
+              </div>
+            </aside>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Projects ─────────────────────────────────────────────────────── -->
+    <section class="section" id="projects">
+      <div class="container section-inner">
+
+        <div class="section-head">
+          <p class="section-label">02 / <span class="lang-zh">项目</span><span class="lang-en">Projects</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">近期项目</span>
+            <span class="lang-en">Selected projects</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <p class="section-lead">
+            <span class="lang-zh">几个近期项目，完整经历与更多细节见简历。</span>
+            <span class="lang-en">A few recent projects. Full experience and more details are in the CV.</span>
+          </p>
+
+          <div class="projects-grid reveal">
+
+            <!-- 【这里替换成你自己的信息】项目 1 -->
+            <a class="project-card" href="cv/#project-1">
+              <div class="project-card__top">
+                <span class="project-index">01</span>
+                <span class="project-tags"><span class="tag">Coze</span><span class="tag">Workflow</span><span class="tag">TTS</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于 Coze 平台的小说推文视频生成系统</span>
+                <span class="lang-en">Novel-to-Video Generation System (Coze)</span>
+              </h3>
+              <p>
+                <span class="lang-zh">构建多节点协同工作流，覆盖第二人称转换、智能分镜、图像生成与语音合成，自动从小说文本生成剪映草稿。</span>
+                <span class="lang-en">A multi-stage Coze workflow covering second-person rewriting, storyboarding, image generation and TTS, turning novel text into CapCut drafts automatically.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 2 -->
+            <a class="project-card" href="cv/#project-2">
+              <div class="project-card__top">
+                <span class="project-index">02</span>
+                <span class="project-tags"><span class="tag">Dify</span><span class="tag">Prompt</span><span class="tag">Workflow</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于 Dify 平台的智能小红书内容创作专家系统</span>
+                <span class="lang-en">Xiaohongshu Content Creation Expert System (Dify)</span>
+              </h3>
+              <p>
+                <span class="lang-zh">通过提示词工程与工作流编排，实现从主题输入到图文内容的自动化生成，并集成搜索、文案、图像与封面排版节点。</span>
+                <span class="lang-en">A Dify workflow that turns a topic into ready-to-post Xiaohongshu content, combining search, copywriting, image generation and cover layout.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 3 -->
+            <a class="project-card" href="cv/#project-3">
+              <div class="project-card__top">
+                <span class="project-index">03</span>
+                <span class="project-tags"><span class="tag">ML</span><span class="tag">RL</span><span class="tag">scikit-learn</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">国际象棋走法分类与奇偶游戏智能决策系统</span>
+                <span class="lang-en">Chess Move Classification &amp; Odd-Even Game Decision Making</span>
+              </h3>
+              <p>
+                <span class="lang-zh">从 FEN 提取 15 个特征，使用决策树 / KNN 对国际象棋走法分类（测试集准确率 84%，ROC AUC 0.9126）；并用 Value Iteration 与 Q-learning 求解奇偶游戏。</span>
+                <span class="lang-en">Extracted 15 features from FEN and classified chess moves with decision tree / KNN models (84% test accuracy, ROC AUC 0.9126); also solved the odd-even game with Value Iteration and Q-learning.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 4 -->
+            <a class="project-card" href="cv/#project-4">
+              <div class="project-card__top">
+                <span class="project-index">04</span>
+                <span class="project-tags"><span class="tag">OpenCV</span><span class="tag">CV</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">基于计算机视觉的颜色矩阵识别系统</span>
+                <span class="lang-en">Color Matrix Recognition (Computer Vision)</span>
+              </h3>
+              <p>
+                <span class="lang-zh">HSV 空间颜色识别结合自适应阈值与形态学处理，实现 4×4 彩色矩阵定位与识别，并用四点透视变换校正在倾斜场景下的偏差。</span>
+                <span class="lang-en">A 4×4 color-matrix recognition pipeline using HSV classification, adaptive thresholding, morphology and four-point perspective correction.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 5 -->
+            <a class="project-card" href="cv/#project-5">
+              <div class="project-card__top">
+                <span class="project-index">05</span>
+                <span class="project-tags"><span class="tag">ML</span><span class="tag">Forecasting</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">共享单车需求预测</span>
+                <span class="lang-en">Bike Sharing Demand Forecasting</span>
+              </h3>
+              <p>
+                <span class="lang-zh">构建时间、天气与节假日等特征，对比随机森林与 SVM，并通过网格搜索优化超参数，输出共享单车需求预测。</span>
+                <span class="lang-en">Built temporal, weather and holiday features, compared Random Forest and SVM, and tuned hyperparameters with grid search to forecast bike-sharing demand.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 6 -->
+            <a class="project-card" href="cv/#project-6">
+              <div class="project-card__top">
+                <span class="project-index">06</span>
+                <span class="project-tags"><span class="tag">KMeans</span><span class="tag">pandas</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">电商广告投放效果分析与客户细分</span>
+                <span class="lang-en">E-commerce Ad Performance Analytics &amp; Customer Segmentation</span>
+              </h3>
+              <p>
+                <span class="lang-zh">处理 889 个渠道的 13 维特征，使用 OneHotEncoder 与 MinMaxScaler，KMeans 聚类并以轮廓系数选择 4 类（0.502）。</span>
+                <span class="lang-en">Processed 889 channels with 13-dimensional features using OneHotEncoder and MinMaxScaler; KMeans with silhouette score selected four segments (0.502).</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Contact ──────────────────────────────────────────────────────── -->
+    <section class="section" id="contact">
+      <div class="container section-inner">
+
+        <div class="section-head">
+          <p class="section-label">03 / <span class="lang-zh">联系</span><span class="lang-en">Contact</span></p>
+          <h2 class="section-title">
+            <span class="lang-zh">联系我</span>
+            <span class="lang-en">Get in touch</span>
+          </h2>
+        </div>
+
+        <div class="section-body">
+          <div class="contact-panel reveal">
+            <p class="contact-copy">
+              <span class="lang-zh">欢迎通过邮件或 GitHub 联系我。研究合作、实习与项目交流，都可以直接发邮件。</span>
+              <span class="lang-en">The fastest way to reach me is email. I am happy to talk about research, internships and project collaborations.</span>
+            </p>
+
+            <!-- 【这里替换成你自己的信息】联系邮箱 / 社交链接 -->
+            <div class="contact-actions">
+              <a class="btn btn-primary" href="mailto:yl889@sussex.ac.uk">
+                Email <span aria-hidden="true">↗</span>
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+              <a class="btn btn-ghost" href="https://kaggle.com/evansussex" target="_blank" rel="noopener noreferrer">
+                Kaggle <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <!-- 【这里替换成你自己的信息】博客入口：
+                 原站代码中没有发现真实的博客链接，所以这里默认不展示，避免编造失效地址。
+                 如有博客，取消下面这段注释并替换 URL 即可：
+            <div class="contact-actions" style="margin-top: 10px;">
+              <a class="btn btn-ghost" href="https://你的博客地址" target="_blank" rel="noopener noreferrer">
+                <span class="lang-zh">博客</span><span class="lang-en">Blog</span> <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            -->
+
+            <div class="contact-links">
+              <a href="cv/"><span class="lang-zh">简历</span><span class="lang-en">CV</span> →</a>
+              <a href="sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span> →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="cv/"><span class="lang-zh">简历</span><span class="lang-en">CV</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://kaggle.com/evansussex" target="_blank" rel="noopener noreferrer">Kaggle</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

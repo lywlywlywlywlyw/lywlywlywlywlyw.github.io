@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbfbf8">
+  <title>页面不存在 · 刘一苇</title>
+  <style>
+    :root { color-scheme: light; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #fbfbf8;
+      color: #3c423e;
+      font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      text-align: center;
+    }
+    main { max-width: 34rem; }
+    p { margin: 0 0 8px; }
+    h1 {
+      margin: 0 0 10px;
+      color: #1a1d1b;
+      font-size: clamp(2.6rem, 10vw, 4rem);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+    .code {
+      margin-bottom: 22px;
+      color: #68706b;
+      font: 0.72rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border: 1px solid #cfd4ce;
+      border-radius: 999px;
+      background: #fff;
+      color: #1a1d1b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+    a.btn:hover { border-color: #3f6f63; background: #edf3f0; transform: translateY(-1px); }
+    a.btn.primary { border-color: transparent; background: #1a1d1b; color: #fbfbf8; }
+    a.btn.primary:hover { background: #3f6f63; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #121514; color: #c3cbc5; }
+      h1 { color: #e8ece8; }
+      .code { color: #98a29b; }
+      a.btn { border-color: #364039; background: #191d1b; color: #e8ece8; }
+      a.btn:hover { border-color: #8fb9ad; background: #1c2723; }
+      a.btn.primary { border-color: transparent; background: #e8ece8; color: #121514; }
+      a.btn.primary:hover { background: #8fb9ad; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 【这里替换成你自己的信息】404 文案与返回链接 -->
+  <main>
+    <p class="code">404 / Page not found</p>
+    <h1>404</h1>
+    <p>这个页面不存在，或者已经搬到了新的位置。</p>
+    <p lang="en">This page does not exist, or it has moved somewhere else.</p>
+    <div class="actions">
+      <a class="btn primary" href="/">返回首页</a>
+      <a class="btn" href="/cv/">查看简历</a>
+    </div>
+  </main>
+</body>
+</html>
