@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单 · 刘一苇</title>
+  <meta name="description" content="用了半年 uv 之后，我把 Anaconda 从主力机上彻底请出去了。这篇聊聊两者到底差在哪、命令怎么对照、深度学习场景怎么搭配，以及 Windows 下那些文档里不会写的坑。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单 / From Anaconda to uv">
+  <meta property="og:description" content="命令对照、深度学习场景 conda+uv 搭配、Windows 踩坑清单，附迁移五步。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+</head>
+
+<body class="post-page" data-title-zh="从 Anaconda 全面迁移 uv · 刘一苇" data-title-en="From Anaconda to uv · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-17
+      </p>
+      <h1>
+        <span class="lang-zh">从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单</span>
+        <span class="lang-en">From Anaconda to uv: Six Months of Lessons and Pitfalls</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">用了半年 uv 之后，我把 Anaconda 从主力机上彻底请出去了。这篇聊聊两者到底差在哪、命令怎么对照、深度学习场景怎么搭配，以及 Windows 下那些文档里不会写的坑。</span>
+        <span class="lang-en">After six months with uv, Anaconda is gone from my main machine. This post covers how they differ, a command cheat sheet, the conda+uv combo for deep learning, and the Windows pitfalls the docs won't tell you about.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body prose">
+
+          <div class="lang-zh">
+            <p>事情是这样的。</p>
+            <p>半年前，我的主力机还是 Anaconda 的天下。base 环境里堆着不知道什么时候装进去的包，<code>conda list</code> 一拉拉到底，C 盘里躺着三四个各占好几 G 的环境，每次开 PyCharm 都要等它慢悠悠地索引。然后有一天我改一个老项目，<code>conda activate</code> 之后 import 直接报错，报错信息长得我都懒得看。</p>
+            <p>那一刻我就想，该换换了。</p>
+            <p>不是说 conda 不行，它当然行，科学计算那套依赖它处理得明明白白。但对我这种大部分时间在写 Python、偶尔碰深度学习的人来说，它太重了，重得像一个我只需要用三次的功能装了一整个全家桶。</p>
+            <p>然后我就换了 uv。</p>
+            <p>用了半年，现在 Anaconda 已经从我的主力机上彻底卸载。这篇就是把这半年攒下的心得和踩过的坑一次掏出来，如果你也在考虑迁移，希望这篇能帮你少走点弯路。</p>
+            <p>先说 uv 是个啥。</p>
+            <p>它是 Astral 出的那个 Rust 写的 Python 包管理器，对，就是做 ruff 那帮人。它干的活跟 pip + virtualenv + pip-tools + pyenv 这一家四口差不多，但快得离谱。快到什么程度呢，装同样一套依赖，conda 要泡杯茶的功夫，uv 基本上是你刚按下回车抬头它就完了。</p>
+            <p>为啥这么快，核心是它有全局缓存加硬链接。同一个包装过一次，下一个项目直接从缓存硬链接过去，不重新下载也不重新解压。你在磁盘上看到的可能是十个项目各有一份 numpy，但底层其实是同一份文件。这也是为什么用 uv 之后磁盘占用反而变小的原因，这个后面细说。</p>
+
+            <h2 id="migration-steps">迁移步骤</h2>
+            <p>真要动手迁，照下面五步走就行。</p>
+
+            <h3>第 1 步，装 uv</h3>
+            <div class="code-block">
+              <span class="code-lang">bash</span>
+              <pre><code># Windows PowerShell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+            </div>
+            <p>装完 <code>uv --version</code> 能出版本号就是成功。</p>
+
+            <h3>第 2 步，读懂两者的核心区别</h3>
+            <div class="table-wrap"><table class="post-table">
+              <thead>
+                <tr><th>对比项</th><th>Anaconda / conda</th><th>uv</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>语言与架构</td><td>Python，重</td><td>Rust 单二进制，轻</td></tr>
+                <tr><td>安装体积</td><td>好几个 GB 起步</td><td>一个 exe，几十 MB</td></tr>
+                <tr><td>环境存放</td><td>集中在 envs 目录</td><td>各项目内 <code>.venv</code></td></tr>
+                <tr><td>依赖解析</td><td>慢，偶尔解到天荒地老</td><td>极快，Rust 并发解析</td></tr>
+                <tr><td>锁文件</td><td>environment.yml（不精确）</td><td>uv.lock（全锁定，含哈希）</td></tr>
+                <tr><td>Python 版本管理</td><td>conda 装</td><td>uv python install 3.12</td></tr>
+                <tr><td>深度学习 CUDA 支持</td><td>强项，能装 CUDA 运行时</td><td>弱项，PyTorch GPU 要另想办法</td></tr>
+                <tr><td>磁盘占用</td><td>每个环境独立，重复包多</td><td>全局缓存硬链接，省很多</td></tr>
+                <tr><td>生态兼容</td><td>conda 生态</td><td>PyPI 生态，pip 的替代品</td></tr>
+              </tbody>
+            </table></div>
+            <p>这里面最值得展开讲的是锁文件。conda 的 environment.yml 其实不锁版本，你写 numpy 就装最新，写 1.26 才会装 1.26。而 uv.lock 是把整个依赖树每个包的具体版本和哈希全部锁死，同事拿到你的项目，<code>uv sync</code> 一下，装出来的环境跟你一字不差。这个事情在 conda 时代要靠 pip freeze 手动导出再手动维护，基本没人坚持得下来。</p>
+
+            <h3>第 3 步，背下常用命令对照表</h3>
+            <p>迁移最大的门槛就是肌肉记忆，我把常用的对照都整理在这了。</p>
+            <div class="table-wrap"><table class="post-table">
+              <thead>
+                <tr><th>你想干啥</th><th>conda 的做法</th><th>uv 的做法</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>新建环境</td><td>conda create -n myenv python=3.12</td><td>uv venv（项目内建 .venv）</td></tr>
+                <tr><td>激活环境</td><td>conda activate myenv</td><td>.venv\Scripts\activate（Win）</td></tr>
+                <tr><td>装包</td><td>conda install numpy</td><td>uv add numpy</td></tr>
+                <tr><td>装当前项目全部依赖</td><td>conda env create -f environment.yml</td><td>uv sync</td></tr>
+                <tr><td>删环境</td><td>conda env remove -n myenv</td><td>删掉 .venv 文件夹即可</td></tr>
+                <tr><td>列出环境</td><td>conda env list</td><td>看各项目目录下的 .venv</td></tr>
+                <tr><td>装 Python</td><td>conda install python=3.12</td><td>uv python install 3.12</td></tr>
+                <tr><td>运行脚本</td><td>python train.py</td><td>uv run train.py</td></tr>
+                <tr><td>临时跑个工具</td><td>pipx install ruff</td><td>uvx ruff</td></tr>
+                <tr><td>导出依赖</td><td>pip freeze &gt; requirements.txt</td><td>uv.lock 自动维护，不用导</td></tr>
+              </tbody>
+            </table></div>
+            <p>几个点说一下。</p>
+            <p><code>uv run</code> 是我最推荐养成习惯的命令，它会在跑之前自动确认虚拟环境存在、依赖跟锁文件一致，不一致就自动同步。也就是说你可以完全不手动激活环境，项目里直接 <code>uv run python train.py</code>，它自己把一切收拾好。我自己用了半年，现在基本已经不 <code>activate</code> 了。</p>
+            <p><code>uvx</code> 对应的是 pipx，跑一次性工具特别爽。<code>uvx ruff check .</code> 直接跑，不污染任何环境，工具用完即走。</p>
+
+            <h3>第 4 步，套用我现在的完整工作流</h3>
+            <p>聊完命令说说我实际的日常工作流，分三种场景。</p>
+            <p><strong>新项目</strong>。流程是三步，<code>uv init</code> 生成 pyproject.toml，然后 <code>uv add fastapi uvicorn</code> 装依赖，跑起来用 <code>uv run</code>。没有 activate，没有 envs 目录，所有东西都在项目文件夹里，删项目就是删文件夹，干干净净。</p>
+            <p><strong>接手老项目</strong>。老项目一般只有 requirements.txt，uv 直接兼容，<code>uv add -r requirements.txt</code> 一把梭，它会自动解析并生成 uv.lock。之后这个项目就正式归 uv 管了。</p>
+            <p><strong>全局工具</strong>。以前用 pipx 装的那些 CLI 工具，现在全部 <code>uv tool install</code>，效果一样，速度更快。</p>
+
+            <h3>第 5 步，深度学习场景让 conda 和 uv 搭档</h3>
+            <p>这块是很多人迁移时最纠结的，我一开始也在这卡住了。</p>
+            <p>问题在于 PyTorch 的 GPU 版。它的 CUDA 运行时依赖，conda 能直接装进环境里，uv 走的是 PyPI 生态，PyPI 上的 torch GPU 版要配合系统层面的 CUDA。Windows 上折腾 CUDA 又是出了名的容易翻车。</p>
+            <p>所以我现在的方案是，深度学习项目继续用 conda 管 CUDA 环境，其余一切用 uv。具体分工是这样的。</p>
+            <p>conda 只干一件事，创建带 CUDA 的 PyTorch 环境，装完基本不再动它。业务代码和其余依赖全部走 uv，训练脚本里 import 的 torch 来自 conda 环境，其他包来自 uv 环境，两个环境通过路径组合起来用。听着有点绕，但实际操作就是先把 conda 环境激活，再用 <code>uv run --no-sync</code> 跑脚本，避免 uv 把 conda 装的 torch 给覆盖掉。</p>
+            <p>如果你的项目只跑 CPU 版，或者你用的本来就是 PyPI 上带 bundled CUDA 的 torch 版本，那完全可以全 uv，不用碰 conda。我大概六成的项目现在就是纯 uv 的。</p>
+
+            <h2 id="windows-pitfalls">Windows 专属的坑，都是我踩过的</h2>
+            <p>这部分是我最想写的，因为 uv 的文档对 Windows 着墨不多，而这些坑我全踩过。</p>
+
+            <h3>注意事项与常见排坑</h3>
+            <p>以下把正文里散落的 Windows 坑集中整理，方便迁移时逐条对照排查。</p>
+            <p><strong>坑一，PowerShell 执行策略</strong>。激活虚拟环境时报错“禁止运行脚本”。这是 Windows 默认策略限制的，解决方法是管理员 PowerShell 里执行 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>，一劳永逸。</p>
+            <p><strong>坑二，路径长度</strong>。深层项目路径加长包名，pip 时代的老问题 uv 也偶发。把项目放浅一点，别套七八层文件夹。</p>
+            <p><strong>坑三，缓存迁移</strong>。uv 默认缓存放在 C 盘用户目录，缓存会越滚越大。用 <code>uv cache dir</code> 看位置，设置 <code>UV_CACHE_DIR</code> 环境变量挪到 D 盘。挪完记得 <code>uv cache prune</code> 清一次旧缓存。</p>
+            <p><strong>坑四，国内镜像</strong>。uv 支持 pip 同款镜像配置，在 pyproject.toml 里加 <code>[[tool.uv.index]]</code> 指向清华或阿里镜像源，速度能从几十 KB/s 飙到几百 MB/s。这个强烈建议一开始就配好。</p>
+            <p><strong>坑五，多人协作的 Python 版本</strong>。uv.lock 锁依赖但不锁 Python 小版本，团队里一个 3.12.1 一个 3.12.7 偶尔会出诡异问题。项目里加个 <code>.python-version</code> 文件写清楚版本号，uv 会自动用它。</p>
+            <p><strong>坑六，PyCharm 用户注意</strong>。PyCharm 对 uv 的原生支持还一般，新建项目后手动把解释器指向项目 <code>.venv\Scripts\python.exe</code> 即可，别用 PyCharm 自带的虚拟环境创建，那会绕开 uv 生成的锁文件。</p>
+
+            <h3>半年下来，我的结论</h3>
+            <p>说实话我也不知道 uv 最终会不会成为所有人的标配，我自己也有一些不成熟的经验，但这半年的体感是明确的。</p>
+            <p>轻，快，省磁盘，锁文件让协作不再玄学。Python 版本管理它顺手接管了，pipx 的活它也干了，ruff 那个团队做工具的品味我是真的信。</p>
+            <p>要说缺点，GPU 深度学习生态这块目前确实还是 conda 更省心，另外就是它太年轻了，某些冷门包的兼容性偶尔会有小惊喜，遇到了基本靠升级 uv 版本解决。</p>
+            <p>我的建议是，新项目直接 uv 起步，老项目遇到要动的时候顺手迁移，深度学习项目保留 conda 管 CUDA。不用搞什么一刀切，工具是拿来用的，不是拿来站队的。</p>
+            <p>如果这篇对你有点用，可以收藏一下，迁移的时候照着命令对照表一步步来就行。踩到什么新坑，也欢迎来我 GitHub 找我聊聊。</p>
+            <p>以上，感谢你看完，我们下次见。</p>
+          </div>
+
+          <div class="lang-en">
+            <p>This post shares what I learned after six months of migrating from Anaconda to <strong>uv</strong>, the Rust-based Python package manager from Astral. It explains where conda and uv genuinely differ (install size, environment layout, dependency resolution, and lock files), and includes a full command cheat sheet mapping every common conda workflow to its uv equivalent.</p>
+            <p>It also covers my real-world daily workflow, the conda + uv combo for deep learning (conda manages the CUDA/PyTorch environment while uv handles everything else), and a checklist of Windows-specific pitfalls I personally hit — from PowerShell execution policies and path-length limits to cache relocation, mirror configuration, and Python version pinning.</p>
+            <p>The post closes with a five-step migration path: install uv, understand the differences, memorize the command cheat sheet, adopt the workflow, and let conda and uv coexist where CUDA is involved.</p>
+            <p>Full article is in Chinese; the command tables are language-agnostic.</p>
+          </div>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

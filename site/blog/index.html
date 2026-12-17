@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>博客 · 刘一苇</title>
+  <meta name="description" content="刘一苇的博客：技术笔记与教程，Agent Harness、Python 工程链与踩坑实录。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="博客 · 刘一苇 / Blog · Yiwei Liu">
+  <meta property="og:description" content="技术笔记与教程：Agent Harness、Python 工程链、踩坑实录。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../assets/js/script.js" defer></script>
+
+  <!-- Blog-local styles: card list -->
+  <style>
+    .blog-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .blog-list .blog-card {
+      display: block;
+      border: 1px solid #1e2c38;
+      background: rgba(17, 26, 35, 0.78);
+      border-radius: 12px;
+      padding: 20px 22px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    a.blog-card:hover,
+    a.blog-card:focus-visible {
+      border-color: rgba(0, 240, 255, 0.4);
+      transform: translateY(-3px);
+    }
+    .blog-list .blog-card.is-placeholder {
+      cursor: default;
+    }
+    .blog-list .blog-card.is-placeholder:hover {
+      border-color: #1e2c38;
+      transform: none;
+    }
+    .blog-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .blog-card__date {
+      font-size: 0.85em;
+      color: #8aa0b4;
+      letter-spacing: 0.05em;
+    }
+    .blog-card__tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .blog-card h3 {
+      margin: 0 0 8px;
+    }
+    .blog-card p {
+      margin: 0 0 10px;
+    }
+  </style>
+</head>
+
+<body class="blog-page" data-title-zh="博客 · 刘一苇" data-title-en="Blog · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="./" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="blog">
+
+    <!-- ── Blog hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog
+      </p>
+      <h1>
+        <span class="lang-zh">博客</span>
+        <span class="lang-en">Blog</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">技术笔记与教程：Agent Harness、Python 工程链、踩坑实录。</span>
+        <span class="lang-en">Notes and tutorials on agent harnesses, Python tooling, and lessons learned.</span>
+      </p>
+    </header>
+
+    <!-- ── Post list ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body">
+          <ul class="blog-list">
+
+            <li>
+              <a class="blog-card" href="anaconda-to-uv/">
+                <div class="blog-card__top">
+                  <span class="blog-card__date">2026-12-17</span>
+                  <span class="blog-card__tags"><span class="tag">python</span><span class="tag">uv</span><span class="tag">tutorial</span></span>
+                </div>
+                <h3>
+                  <span class="lang-zh">从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单</span>
+                  <span class="lang-en">From Anaconda to uv: Six Months of Lessons and Pitfalls</span>
+                </h3>
+                <p>
+                  <span class="lang-zh">用了半年 uv 之后，我把 Anaconda 从主力机上彻底请出去了。这篇聊聊两者到底差在哪、命令怎么对照、深度学习场景怎么搭配，以及 Windows 下那些文档里不会写的坑。</span>
+                  <span class="lang-en">Six months of real-world experience migrating from conda to uv: command cheat sheet, the conda+uv combo for deep learning, and Windows pitfalls.</span>
+                </p>
+                <span class="project-more">
+                  <span class="lang-zh">阅读全文</span><span class="lang-en">Read post</span>
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </li>
+
+            <li>
+              <div class="blog-card is-placeholder">
+                <div class="blog-card__top">
+                  <span class="blog-card__date">—</span>
+                </div>
+                <h3>
+                  <span class="lang-zh">更多文章在写了，敬请期待。</span>
+                  <span class="lang-en">More posts are on the way.</span>
+                </h3>
+              </div>
+            </li>
+
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../cv/"><span class="lang-zh">简历</span><span class="lang-en">CV</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
