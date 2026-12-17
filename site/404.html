@@ -4,17 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#fbfbf8">
+  <meta name="theme-color" content="#0a0e12">
   <title>页面不存在 · 刘一苇</title>
   <style>
-    :root { color-scheme: light; }
+    :root { color-scheme: dark; }
     html, body { margin: 0; min-height: 100%; }
     body {
       display: grid;
       place-items: center;
       padding: 24px;
-      background: #fbfbf8;
-      color: #3c423e;
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.025) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.025) 0 1px, transparent 1px 48px),
+        #0a0e12;
+      color: #bccbd0;
       font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       text-align: center;
     }
@@ -22,14 +25,17 @@
     p { margin: 0 0 8px; }
     h1 {
       margin: 0 0 10px;
-      color: #1a1d1b;
+      color: #e9f1f2;
       font-size: clamp(2.6rem, 10vw, 4rem);
       line-height: 1;
       letter-spacing: -0.05em;
+      text-shadow:
+        0 0 22px rgba(0, 240, 255, 0.25),
+        0 0 44px rgba(255, 0, 255, 0.12);
     }
     .code {
       margin-bottom: 22px;
-      color: #68706b;
+      color: #7f939c;
       font: 0.72rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -39,27 +45,27 @@
       display: inline-flex;
       align-items: center;
       padding: 10px 18px;
-      border: 1px solid #cfd4ce;
+      border: 1px solid #2d4152;
       border-radius: 999px;
-      background: #fff;
-      color: #1a1d1b;
+      background: #111a23;
+      color: #e9f1f2;
       font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
-    a.btn:hover { border-color: #3f6f63; background: #edf3f0; transform: translateY(-1px); }
-    a.btn.primary { border-color: transparent; background: #1a1d1b; color: #fbfbf8; }
-    a.btn.primary:hover { background: #3f6f63; }
-    @media (prefers-color-scheme: dark) {
-      body { background: #121514; color: #c3cbc5; }
-      h1 { color: #e8ece8; }
-      .code { color: #98a29b; }
-      a.btn { border-color: #364039; background: #191d1b; color: #e8ece8; }
-      a.btn:hover { border-color: #8fb9ad; background: #1c2723; }
-      a.btn.primary { border-color: transparent; background: #e8ece8; color: #121514; }
-      a.btn.primary:hover { background: #8fb9ad; }
+    a.btn:hover {
+      border-color: rgba(0, 240, 255, 0.65);
+      color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
+      transform: translateY(-1px);
     }
+    a.btn.primary {
+      border-color: rgba(0, 240, 255, 0.65);
+      background: linear-gradient(140deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 255, 0.14));
+      color: #dffbfe;
+    }
+    a.btn.primary:hover { border-color: #00f0ff; }
   </style>
 </head>
 <body>

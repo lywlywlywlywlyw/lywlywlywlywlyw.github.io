@@ -2,9 +2,9 @@
 
 这是基于原 Academic Pages 站点内容改版的纯静态个人主页：**纯 HTML + 原生 CSS + 少量原生 JS**，没有 Tailwind 构建步骤，也没有 React/Vue 等框架。直接上传到 GitHub Pages 即可运行。
 
-原站的个人简介、研究兴趣、教育背景、实习经历、技能、竞赛、6 个项目、简历入口、GitHub / Kaggle / Email 联系方式均保留；原有 `/cv/`、`/resume`、`/about/`、`/about.html`、`/sitemap/` 路径也保留了。
+原站的个人简介、研究兴趣、教育背景、实习经历、技能、竞赛、9 个项目、简历入口、GitHub / Kaggle / Email 联系方式均保留；原有 `/cv/`、`/resume`、`/about/`、`/about.html`、`/sitemap/` 路径也保留了。
 
-> 两套风格的完整预览截图、深色/英文截图和简历打印 PDF 样例见仓库里的 `preview/` 目录（不参与部署）。
+> 简历打印 PDF 样例见仓库里的 `preview/` 目录（不参与部署）。
 
 ---
 
@@ -21,8 +21,8 @@ site/
 ├─ sitemap/index.html         # /sitemap/ 页面
 ├─ 404.html                   # GitHub Pages 自定义 404
 ├─ assets/
-│  ├─ css/base.css            # 设计变量、组件、打印样式
-│  ├─ js/main.js              # 语言 / 主题切换、滚动动画、打印
+│  ├─ css/style.css           # 赛博朋克设计系统（深色霓虹 + 打印 + 响应式）
+│  ├─ js/script.js            # 语言切换、滚动导航状态、入场动画、打印
 │  └─ img/                    # 头像、WebP/JPG、favicon、manifest
 ├─ robots.txt
 ├─ sitemap.xml
@@ -36,9 +36,7 @@ site/
 
 ## 2. 风格
 
-站点已定稿为 **Minimal** 风格：干净的技术博客风，暖白底 + 低饱和墨绿；顶部导航、单栏内容、大字号姓名、右侧竖幅头像、卡片式项目，带完整的浅色 / 深色模式和移动端适配。
-
-> 最初的 Style B（Editorial）只是备选方案，现已彻底移除，不再有切换按钮；`preview/` 里仍保留当时的 Style B 截图和打印样例，仅作记录。
+站点已定稿为 **轻量赛博朋克风（lightweight cyberpunk）**：深黑底 + 霓虹青/洋紫强调、微弱网格纹理、大标题辉光；恒为深色主题，带移动端适配。顶部导航、单栏内容、大字号姓名、右侧竖幅头像、卡片式项目的结构保持不变。
 
 ---
 
@@ -79,7 +77,7 @@ python -m http.server 8000
 | 姓名 / 身份 / 简介 / 邮箱 | `index.html`、`cv/index.html` | 搜索 `刘一苇`、`Yiwei Liu`、`yl889@sussex.ac.uk` |
 | 头像 | `assets/img/profile.jpg`、`profile.webp` | 当前是 4:5 竖图（720×1196），可替换为任意 4:5 图片；**记得两个格式一起换**，或删掉 `<source>` 只留 JPG |
 | 社交链接 | `index.html` | 搜索 `github.com/lywlywlywlywlyw`、`kaggle.com/evansussex` |
-| 首页项目卡片 | `index.html` | 搜索 `project-card`，共 6 张；标题/描述有中英两套 |
+| 首页项目卡片 | `index.html` | 搜索 `project-card`，共 9 张；标题/描述有中英两套 |
 | 简历内容 | `cv/index.html` | 教育、实习、技能、获奖、项目；中英双语段落一一对应 |
 | 博客入口 | `index.html` | 搜索 `博客入口`，原站没有真实博客链接，默认是注释掉的，填好 URL 后取消注释即可 |
 | 个人简历 PDF | — | 没有现成 PDF 文件，所以简历页提供「打印 / 导出 PDF」按钮，用浏览器打印即可；如已有 PDF，可放到 `site/files/` 并把按钮改成下载链接 |
@@ -94,9 +92,9 @@ python -m http.server 8000
 
 **保留的原站内容：**
 
-- 首页：个人简介（中/英）、6 个研究兴趣、当前关注、CV 快速入口（保留了原「快速入口」提示语）；
+- 首页：个人简介（中/英）、6 个研究兴趣、当前关注（Agent Harness：工具调用、上下文压缩、多智能体协作与编码智能体运行时）、CV 快速入口（保留了原「快速入口」提示语）；
 - 侧栏信息：头像、姓名、代词、身份、所在地、学校、Email、GitHub、Kaggle；
-- 简历：研究兴趣、教育背景（2 段）、实习经历（2 段）、技能（7 个标签 + 8 条说明）、竞赛获奖（3 项）、项目经历（6 个，含完整描述）；
+- 简历：研究兴趣、教育背景（2 段）、实习经历（2 段）、技能（7 个标签 + 8 条说明）、竞赛获奖（3 项）、项目经历（9 个，含完整描述，新增 easycode、mini、mini-harness 三个 harness 项目）；
 - 跳转：`/cv/`、`/resume`、`/about/`、`/about.html`、`/sitemap/`；外链仍为原来的 GitHub、Kaggle 与邮箱地址。
 
 **做过的小调整（如不需要可回退）：**
@@ -105,19 +103,19 @@ python -m http.server 8000
 - 原简历部分中文条目比英文详细，我为保持双语信息一致，补译了少量英文短句（如 Coze 项目的第二条、Dify 项目的第二条、GitHub 协作经验、电商项目的渠道类型说明）；
 - 简历页的「更新于 2026.01」取自原站最后一次内容提交时间（2026-01-08），后面你更新内容时记得同步；
 - 原站首页标题「欢迎来到我的学术网站」改成了更现代的「姓名 + 身份」首屏；个人简介正文原样保留；
-- 「目前就读于……」按原文保留，如果现在已经毕业/入学状态变化，记得手动更新；
+- 「2026 年 2 月毕业于萨塞克斯大学」为当前状态，如后续有变化记得手动更新；
 - 新增了一个简短的「联系我」区块（通用文案，可自由改）；
-- 首页项目卡片会跳到简历页对应的项目锚点（`cv/#project-1` … `cv/#project-6`），不是外部链接；
+- 首页项目卡片会跳到简历页对应的项目锚点（`cv/#project-1` … `cv/#project-9`），不是外部链接；
 - 没有引入任何外部字体、图标库、统计脚本或 CDN 请求，加载只需要本地 HTML/CSS/JS 和一张头像图。
 
 ---
 
 ## 7. 自定义设计
 
-- 颜色、字号、圆角、间距：见 `assets/css/base.css` 顶部 `:root` 与 `html[data-theme="dark"]`。
+- 颜色、字号、圆角、间距：见 `assets/css/style.css` 顶部 `:root`。
 - 默认语言：HTML 里是 `data-lang="zh"`；如需默认英文改成 `data-lang="en"` 并同步 `lang="en"`。
-- 默认主题：HTML 里是 `data-theme="light"`；默认跟随系统深色可自行加一段 `matchMedia('(prefers-color-scheme: dark)')` 判断。
-- 改默认值后，旧访客浏览器里可能还存着之前的 `lang` / `theme` 偏好（`localStorage`）；清一下站点数据或改 key 名称即可。`?lang=en&theme=dark` 这类 URL 参数可以临时覆盖并写入偏好。
-- 语言切换文案：`assets/js/main.js` 的 `updateUi()`。
+- 主题恒为深色，无切换按钮；旧访客浏览器里可能还存着之前的 `theme` 偏好（`localStorage`），新主题已不再读写它，无需清理。
+- 语言偏好：`localStorage` 只存 `lang` 这一个 key；URL 参数只支持 `?lang=en`，可临时切换语言。
+- 语言切换文案：`assets/js/script.js` 的 `updateUi()`。
 - 动效：首页 `.reveal` 的淡入由 `initReveal()` 控制，已自动尊重 `prefers-reduced-motion`；项目卡片 hover 在 `.project-card`。
-- 打印简历：`base.css` 末尾 `@media print`，简历页按钮调用 `window.print()`。
+- 打印简历：`style.css` 末尾 `@media print`，简历页按钮调用 `window.print()`。

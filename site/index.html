@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="zh-CN" data-lang="zh" data-theme="light">
+<html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>刘一苇 · 个人主页</title>
-  <meta name="description" content="刘一苇（Yiwei Liu）的个人主页：计算机视觉、自然语言处理与医学影像分析，以及 Agent、Workflow 与 RAG 的工程化实践。">
+  <meta name="description" content="刘一苇（Yiwei Liu）的个人主页：Agent Harness 与编码智能体运行时，兼顾计算机视觉、自然语言处理与 RAG 的工程化实践。">
   <meta name="author" content="Yiwei Liu">
-  <meta name="theme-color" content="#fbfbf8" id="theme-color">
+  <meta name="theme-color" content="#0a0e12">
 
   <link rel="canonical" href="https://lywlywlywlywlyw.github.io/">
 
   <!-- Open Graph / link previews -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="刘一苇 · Yiwei Liu">
-  <meta property="og:description" content="计算机视觉、自然语言处理与医学影像分析；关注 Agent、Workflow 与 RAG 的工程化落地。">
+  <meta property="og:description" content="Agent Harness 与编码智能体运行时；从零实现工具调用、上下文压缩与多智能体协作。">
   <meta property="og:url" content="https://lywlywlywlywlyw.github.io/">
   <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
   <meta name="twitter:card" content="summary">
@@ -24,37 +24,33 @@
   <link rel="manifest" href="assets/img/manifest.json">
 
   <link rel="preload" as="image" href="assets/img/profile.webp" type="image/webp">
-  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 
-  <!-- Apply saved language / theme before first paint (no flash). -->
+  <!-- Apply saved language before first paint (no flash). -->
   <script>
     (function () {
       var d = document.documentElement;
-      var params = new URLSearchParams(window.location.search);
-      var allowed = { lang: ["zh", "en"], theme: ["light", "dark"] };
-      ["lang", "theme"].forEach(function (key) {
-        var value = params.get(key);
-        if (allowed[key].indexOf(value) === -1) {
-          try { value = localStorage.getItem(key); } catch (e) { value = null; }
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
         }
-        if (allowed[key].indexOf(value) !== -1) {
-          d.setAttribute("data-" + key, value);
-          if (key === "lang") d.setAttribute("lang", value === "zh" ? "zh-CN" : "en");
-        }
-      });
+      } catch (e) { /* first visit or storage disabled */ }
     })();
   </script>
 
-  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/script.js" defer></script>
 </head>
 
 <!--
   【这里替换成你自己的信息】
   - 姓名 / 身份 / 简介：搜索「刘一苇」「Yiwei Liu」「yl889@sussex.ac.uk」
   - 社交链接：搜索 github.com/lywlywlywlywlyw、kaggle.com/evansussex
-  - 项目清单：搜索「project-card」，共 6 张卡片
+  - 项目清单：搜索「project-card」
   - 头像：替换 assets/img/profile.jpg 与 assets/img/profile.webp
-  - 博客入口：搜索「博客入口」，原站未发现真实博客链接，默认以注释保留
+  - 博客入口：搜索「博客入口」，暂无真实博客链接，默认以注释保留
   - 简历页：cv/index.html
 -->
 <body class="home" data-title-zh="刘一苇 · 个人主页" data-title-en="Yiwei Liu · Home">
@@ -78,7 +74,7 @@
             <span class="lang-zh">刘一苇</span>
             <span class="lang-en">Yiwei Liu</span>
           </span>
-          <span class="brand-meta">AI · CV · AGENTS</span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
         </span>
       </a>
 
@@ -103,7 +99,6 @@
 
       <div class="header-tools">
         <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
-        <button class="tool-button" id="theme-toggle" type="button" aria-label="切换为深色模式">深色</button>
       </div>
 
     </div>
@@ -112,29 +107,33 @@
   <main id="main">
 
     <!-- ── Hero ─────────────────────────────────────────────────────────── -->
-    <!-- 【这里替换成你自己的信息】首屏身份、姓名、方向简介 -->
     <section class="container hero" aria-labelledby="hero-title">
       <div class="hero__text">
         <p class="eyebrow">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="lang-zh">人工智能与自适应系统硕士 · 萨塞克斯大学</span>
-          <span class="lang-en">M.S. in Artificial Intelligence and Adaptive Systems · University of Sussex</span>
+          <span class="lang-zh">M.S. in AI · 2026.02 毕业 · 萨塞克斯大学</span>
+          <span class="lang-en">M.S. in AI · Graduated Feb 2026 · University of Sussex</span>
         </p>
 
         <h1 id="hero-title">
-          <span class="lang-zh">刘一苇</span>
-          <span class="lang-en">Yiwei Liu</span>
+          <span class="lang-zh">刘一苇<span class="accent">.</span></span>
+          <span class="lang-en">Yiwei <span class="accent">Liu</span></span>
         </h1>
 
         <p class="hero__role">
-          <span class="lang-zh">关注计算机视觉、自然语言处理与医学影像分析，也做 Agent、Workflow 与 RAG 的工程化落地。</span>
-          <span class="lang-en">Working on computer vision, natural language processing and medical image analysis, with a focus on making agents, workflows and RAG practical.</span>
+          <span class="lang-zh">动手造 <span class="hl">Agent Harness</span>：从零实现编码智能体的运行时——工具调用、上下文压缩、多智能体协作；也在做 CV / NLP 与 RAG 的工程化落地。</span>
+          <span class="lang-en">I build <span class="hl">agent harnesses</span> from scratch: tool-calling runtimes, context compaction and multi-agent teamwork for coding agents. Also shipping CV / NLP and RAG systems.</span>
         </p>
 
         <div class="hero__actions">
-          <a class="btn btn-primary" href="cv/">
-            <span class="lang-zh">查看简历</span>
-            <span class="lang-en">View CV</span>
+          <a class="btn btn-primary" href="#projects">
+            <span class="lang-zh">查看项目</span>
+            <span class="lang-en">View projects</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href="cv/">
+            <span class="lang-zh">获取简历</span>
+            <span class="lang-en">Get CV</span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </a>
           <!-- 【这里替换成你自己的信息】GitHub 主页 -->
@@ -188,49 +187,49 @@
             <!-- 【这里替换成你自己的信息】个人简介（中 / 英） -->
             <div class="about-text prose reveal">
               <div class="lang-zh">
-                <p>我叫刘一苇，目前就读于萨塞克斯大学人工智能与自适应系统硕士项目。</p>
-                <p>我的研究方向主要围绕计算机视觉、自然语言处理与医学影像分析，同时关注智能体、工作流与检索增强生成的工程化落地。</p>
+                <p>我叫刘一苇，2026 年 2 月毕业于萨塞克斯大学人工智能与自适应系统硕士项目。</p>
+                <p>我目前的主线方向是 <strong>Agent Harness</strong>：把「prompt → 模型 → 工具调用 → 结果 → prompt」这个循环之外的部分亲手造一遍——任务板、多智能体协作、上下文压缩、错误恢复，理解编码智能体运行时是怎么炼成的。同时保持对计算机视觉、自然语言处理与 RAG 工程化的关注。</p>
               </div>
               <div class="lang-en">
-                <p>I am Yiwei Liu, currently pursuing an M.S. in Artificial Intelligence and Adaptive Systems at the University of Sussex.</p>
-                <p>My interests focus on Computer Vision, Natural Language Processing and Medical Image Analysis, and I also work on practical, reproducible engineering for Agents, Workflow orchestration, and RAG.</p>
+                <p>I am Yiwei Liu. I graduated with an M.S. in Artificial Intelligence and Adaptive Systems from the University of Sussex in February 2026.</p>
+                <p>My main focus now is <strong>agent harnesses</strong>: building the machinery around the prompt → model → tool calls → results loop by hand — task boards, multi-agent collaboration, context compaction, error recovery — to understand how coding-agent runtimes are really made. I also keep working on Computer Vision, NLP and RAG engineering.</p>
               </div>
 
               <h3 class="subhead">
-                <span class="lang-zh">研究兴趣</span>
+                <span class="lang-zh">研究方向</span>
                 <span class="lang-en">Research interests</span>
               </h3>
 
               <ul class="interest-grid">
                 <li class="interest">
+                  <span class="interest__title">Agent Harness</span>
+                  <span class="interest__desc">Agent loop · tools · hooks · runtime</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">Multi-Agent</span>
+                  <span class="interest__desc">Task board · mailbox · protocols</span>
+                </li>
+                <li class="interest">
+                  <span class="interest__title">Context Compaction</span>
+                  <span class="interest__desc">Budgets · summaries · recovery</span>
+                </li>
+                <li class="interest">
                   <span class="interest__title">Computer Vision</span>
-                  <span class="interest__desc">Representation / detection / segmentation</span>
+                  <span class="interest__desc">Detection / segmentation</span>
                 </li>
                 <li class="interest">
-                  <span class="interest__title">Medical Imaging</span>
-                  <span class="interest__desc">Analysis for real clinical scenarios</span>
+                  <span class="interest__title">NLP &amp; RAG</span>
+                  <span class="interest__desc">Retrieval + grounding systems</span>
                 </li>
                 <li class="interest">
-                  <span class="interest__title">AI Applications</span>
+                  <span class="interest__title">Engineering</span>
                   <span class="interest__desc">Reproducible &amp; deployable systems</span>
-                </li>
-                <li class="interest">
-                  <span class="interest__title">Agent</span>
-                  <span class="interest__desc">Tool-use &amp; multi-step tasks</span>
-                </li>
-                <li class="interest">
-                  <span class="interest__title">Workflow</span>
-                  <span class="interest__desc">Orchestration / reliability</span>
-                </li>
-                <li class="interest">
-                  <span class="interest__title">RAG</span>
-                  <span class="interest__desc">Retrieval + grounding</span>
                 </li>
               </ul>
 
               <p class="focus-line">
-                <span class="lang-zh"><strong>当前关注：</strong>Agent + Workflow + RAG 在真实场景中的可靠性与可复现性。</span>
-                <span class="lang-en"><strong>Current focus:</strong> reliability and reproducibility of Agent + Workflow + RAG in real scenarios.</span>
+                <span class="lang-zh"><strong>当前关注：</strong>Agent Harness 的可靠性与评测——上下文管理、错误恢复与多智能体协作协议。</span>
+                <span class="lang-en"><strong>Current focus:</strong> reliability and evaluation of agent harnesses — context management, error recovery, and multi-agent protocols.</span>
               </p>
 
               <p class="about-note">
@@ -245,8 +244,8 @@
                 <span class="lang-en">Yiwei Liu</span>
               </p>
               <p class="profile-card__role">
-                <span class="lang-zh">人工智能与自适应系统硕士</span>
-                <span class="lang-en">M.S. student in Artificial Intelligence and Adaptive Systems</span>
+                <span class="lang-zh">AI 硕士（2026.02 毕业）· Agent Harness 方向</span>
+                <span class="lang-en">M.S. in AI (Feb 2026) · Agent Harness focus</span>
               </p>
 
               <dl class="profile-meta">
@@ -255,7 +254,7 @@
                   <dd><span class="lang-zh">杭州，中国</span><span class="lang-en">Hangzhou, China</span></dd>
                 </div>
                 <div>
-                  <dt><span class="lang-zh">单位</span><span class="lang-en">Affiliation</span></dt>
+                  <dt><span class="lang-zh">母校</span><span class="lang-en">Alma mater</span></dt>
                   <dd><span class="lang-zh">萨塞克斯大学</span><span class="lang-en">University of Sussex</span></dd>
                 </div>
                 <div>
@@ -291,16 +290,76 @@
 
         <div class="section-body">
           <p class="section-lead">
-            <span class="lang-zh">几个近期项目，完整经历与更多细节见简历。</span>
-            <span class="lang-en">A few recent projects. Full experience and more details are in the CV.</span>
+            <span class="lang-zh">近期聚焦 Agent Harness；完整经历与更多细节见简历。</span>
+            <span class="lang-en">Recent work centers on agent harnesses. Full experience and more details are in the CV.</span>
           </p>
 
           <div class="projects-grid reveal">
 
-            <!-- 【这里替换成你自己的信息】项目 1 -->
+            <!-- 【这里替换成你自己的信息】项目 1 · Agent Harness 三部曲 -->
             <a class="project-card" href="cv/#project-1">
               <div class="project-card__top">
                 <span class="project-index">01</span>
+                <span class="project-tags"><span class="tag">Agent Loop</span><span class="tag">26 tools</span><span class="tag">Multi-Agent</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">easycode · 集成式 Agent Harness（学习版）</span>
+                <span class="lang-en">easycode · Integrated Agent Harness</span>
+              </h3>
+              <p>
+                <span class="lang-zh">~3700 行 Python 从零实现编码智能体运行时：26 个内置工具、任务板与依赖图、JSONL 信箱多智能体协作、四层上下文压缩、429/529 退避重试与降级、Git worktree 隔离、MCP 工具发现、cron 调度与长期记忆。</span>
+                <span class="lang-en">~3.7K lines of Python building a coding-agent runtime from scratch: 26 built-in tools, a task board with dependency graphs, mailbox-based multi-agent teamwork, 4-layer context compaction, 429/529 retry with fallback, git worktree isolation, MCP tool discovery, cron scheduling and long-term memory.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 2 · mini 系列 -->
+            <a class="project-card" href="cv/#project-2">
+              <div class="project-card__top">
+                <span class="project-index">02</span>
+                <span class="project-tags"><span class="tag">352 lines</span><span class="tag">Teaching</span><span class="tag">Loop</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">mini · 352 行看懂 Agent Loop</span>
+                <span class="lang-en">mini · Understand the Agent Loop in 352 Lines</span>
+              </h3>
+              <p>
+                <span class="lang-zh">单文件、只依赖 openai、四个工具的最小 harness，把「停止条件 / 参数分发 / 结果回填 / 边界防护」四件本质事情讲到能读懂；配套架构图、五个练习与自测题。</span>
+                <span class="lang-en">A minimal single-file harness (openai SDK, four tools) that teaches the four essentials — stop conditions, argument dispatch, result feedback and boundary guards — with an architecture map, five exercises and self-check questions.</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 3 · mini-harness -->
+            <a class="project-card" href="cv/#project-3">
+              <div class="project-card__top">
+                <span class="project-index">03</span>
+                <span class="project-tags"><span class="tag">SWE-bench</span><span class="tag">Terminal-Bench</span><span class="tag">Docker</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">mini-harness · 可评测的轻量 harness</span>
+                <span class="lang-en">mini-harness · A Benchmark-Ready Lightweight Harness</span>
+              </h3>
+              <p>
+                <span class="lang-zh">~1700 行的可基线化 harness：Pydantic 定义工具、Docker 沙箱、流式输出与会话记忆；在 SWE-bench Verified 取得 80.2%、Terminal-Bench 2.1 取得 69.44%（DeepSeek，自报结果，非官方排名）。</span>
+                <span class="lang-en">A ~1.7K-line baseline-ready harness: Pydantic-defined tools, a Docker sandbox, streaming and session memory. Scored 80.2% on SWE-bench Verified and 69.44% on Terminal-Bench 2.1 with DeepSeek (self-reported; not an official rank).</span>
+              </p>
+              <span class="project-more">
+                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+
+            <!-- 【这里替换成你自己的信息】项目 4 -->
+            <a class="project-card" href="cv/#project-4">
+              <div class="project-card__top">
+                <span class="project-index">04</span>
                 <span class="project-tags"><span class="tag">Coze</span><span class="tag">Workflow</span><span class="tag">TTS</span></span>
               </div>
               <h3>
@@ -317,79 +376,19 @@
               </span>
             </a>
 
-            <!-- 【这里替换成你自己的信息】项目 2 -->
-            <a class="project-card" href="cv/#project-2">
-              <div class="project-card__top">
-                <span class="project-index">02</span>
-                <span class="project-tags"><span class="tag">Dify</span><span class="tag">Prompt</span><span class="tag">Workflow</span></span>
-              </div>
-              <h3>
-                <span class="lang-zh">基于 Dify 平台的智能小红书内容创作专家系统</span>
-                <span class="lang-en">Xiaohongshu Content Creation Expert System (Dify)</span>
-              </h3>
-              <p>
-                <span class="lang-zh">通过提示词工程与工作流编排，实现从主题输入到图文内容的自动化生成，并集成搜索、文案、图像与封面排版节点。</span>
-                <span class="lang-en">A Dify workflow that turns a topic into ready-to-post Xiaohongshu content, combining search, copywriting, image generation and cover layout.</span>
-              </p>
-              <span class="project-more">
-                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
-                <span class="arrow" aria-hidden="true">↗</span>
-              </span>
-            </a>
-
-            <!-- 【这里替换成你自己的信息】项目 3 -->
-            <a class="project-card" href="cv/#project-3">
-              <div class="project-card__top">
-                <span class="project-index">03</span>
-                <span class="project-tags"><span class="tag">ML</span><span class="tag">RL</span><span class="tag">scikit-learn</span></span>
-              </div>
-              <h3>
-                <span class="lang-zh">国际象棋走法分类与奇偶游戏智能决策系统</span>
-                <span class="lang-en">Chess Move Classification &amp; Odd-Even Game Decision Making</span>
-              </h3>
-              <p>
-                <span class="lang-zh">从 FEN 提取 15 个特征，使用决策树 / KNN 对国际象棋走法分类（测试集准确率 84%，ROC AUC 0.9126）；并用 Value Iteration 与 Q-learning 求解奇偶游戏。</span>
-                <span class="lang-en">Extracted 15 features from FEN and classified chess moves with decision tree / KNN models (84% test accuracy, ROC AUC 0.9126); also solved the odd-even game with Value Iteration and Q-learning.</span>
-              </p>
-              <span class="project-more">
-                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
-                <span class="arrow" aria-hidden="true">↗</span>
-              </span>
-            </a>
-
-            <!-- 【这里替换成你自己的信息】项目 4 -->
-            <a class="project-card" href="cv/#project-4">
-              <div class="project-card__top">
-                <span class="project-index">04</span>
-                <span class="project-tags"><span class="tag">OpenCV</span><span class="tag">CV</span></span>
-              </div>
-              <h3>
-                <span class="lang-zh">基于计算机视觉的颜色矩阵识别系统</span>
-                <span class="lang-en">Color Matrix Recognition (Computer Vision)</span>
-              </h3>
-              <p>
-                <span class="lang-zh">HSV 空间颜色识别结合自适应阈值与形态学处理，实现 4×4 彩色矩阵定位与识别，并用四点透视变换校正在倾斜场景下的偏差。</span>
-                <span class="lang-en">A 4×4 color-matrix recognition pipeline using HSV classification, adaptive thresholding, morphology and four-point perspective correction.</span>
-              </p>
-              <span class="project-more">
-                <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
-                <span class="arrow" aria-hidden="true">↗</span>
-              </span>
-            </a>
-
             <!-- 【这里替换成你自己的信息】项目 5 -->
             <a class="project-card" href="cv/#project-5">
               <div class="project-card__top">
                 <span class="project-index">05</span>
-                <span class="project-tags"><span class="tag">ML</span><span class="tag">Forecasting</span></span>
+                <span class="project-tags"><span class="tag">YOLO</span><span class="tag">FastAPI</span><span class="tag">RAG</span></span>
               </div>
               <h3>
-                <span class="lang-zh">共享单车需求预测</span>
-                <span class="lang-en">Bike Sharing Demand Forecasting</span>
+                <span class="lang-zh">器具智能分类识别与知识库问答（海康机器人）</span>
+                <span class="lang-en">YOLO Equipment Recognition &amp; RAG Q&amp;A (Hikvision Robotics)</span>
               </h3>
               <p>
-                <span class="lang-zh">构建时间、天气与节假日等特征，对比随机森林与 SVM，并通过网格搜索优化超参数，输出共享单车需求预测。</span>
-                <span class="lang-en">Built temporal, weather and holiday features, compared Random Forest and SVM, and tuned hyperparameters with grid search to forecast bike-sharing demand.</span>
+                <span class="lang-zh">基于 YOLO 的约 45 类器具识别，FastAPI 推理服务与批量接口；识别结果接入 AMR 问答机器人，结合内部知识库支持 RAG 业务问答。</span>
+                <span class="lang-en">YOLO-based recognition of ~45 equipment categories with FastAPI batch inference; results feed an AMR Q&amp;A assistant backed by an internal knowledge base for RAG-powered answers.</span>
               </p>
               <span class="project-more">
                 <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
@@ -401,15 +400,15 @@
             <a class="project-card" href="cv/#project-6">
               <div class="project-card__top">
                 <span class="project-index">06</span>
-                <span class="project-tags"><span class="tag">KMeans</span><span class="tag">pandas</span></span>
+                <span class="project-tags"><span class="tag">Kaggle</span><span class="tag">ML</span><span class="tag">Top 5%</span></span>
               </div>
               <h3>
-                <span class="lang-zh">电商广告投放效果分析与客户细分</span>
-                <span class="lang-en">E-commerce Ad Performance Analytics &amp; Customer Segmentation</span>
+                <span class="lang-zh">Kaggle 竞赛：波形反演 / ARC Prize / BirdCLEF</span>
+                <span class="lang-en">Kaggle: Waveform Inversion / ARC Prize / BirdCLEF</span>
               </h3>
               <p>
-                <span class="lang-zh">处理 889 个渠道的 13 维特征，使用 OneHotEncoder 与 MinMaxScaler，KMeans 聚类并以轮廓系数选择 4 类（0.502）。</span>
-                <span class="lang-en">Processed 889 channels with 13-dimensional features using OneHotEncoder and MinMaxScaler; KMeans with silhouette score selected four segments (0.502).</span>
+                <span class="lang-zh">团队银牌（地球物理波形反演，Top 5%，60/1388）、ARC Prize 2025 个人铜牌（Top 8%）与 BirdCLEF+ 2025 个人铜牌（Top 9%）；Kaggle Expert 全球排名 835 / 200,422。</span>
+                <span class="lang-en">Team Silver in Geophysical Waveform Inversion (Top 5%, 60/1388), plus individual Bronze in ARC Prize 2025 (Top 8%) and BirdCLEF+ 2025 (Top 9%); Kaggle Expert, rank 835 of 200,422 worldwide.</span>
               </p>
               <span class="project-more">
                 <span class="lang-zh">查看详情</span><span class="lang-en">View details</span>
@@ -437,8 +436,8 @@
         <div class="section-body">
           <div class="contact-panel reveal">
             <p class="contact-copy">
-              <span class="lang-zh">欢迎通过邮件或 GitHub 联系我。研究合作、实习与项目交流，都可以直接发邮件。</span>
-              <span class="lang-en">The fastest way to reach me is email. I am happy to talk about research, internships and project collaborations.</span>
+              <span class="lang-zh">欢迎通过邮件或 GitHub 联系我。Agent Harness、研究与实习机会、项目交流，都可以直接发邮件。</span>
+              <span class="lang-en">The fastest way to reach me is email. Happy to talk about agent harnesses, research, internships and project collaborations.</span>
             </p>
 
             <!-- 【这里替换成你自己的信息】联系邮箱 / 社交链接 -->
@@ -455,7 +454,7 @@
             </div>
 
             <!-- 【这里替换成你自己的信息】博客入口：
-                 原站代码中没有发现真实的博客链接，所以这里默认不展示，避免编造失效地址。
+                 暂无真实博客链接，所以这里默认不展示，避免编造失效地址。
                  如有博客，取消下面这段注释并替换 URL 即可：
             <div class="contact-actions" style="margin-top: 10px;">
               <a class="btn btn-ghost" href="https://你的博客地址" target="_blank" rel="noopener noreferrer">
@@ -490,7 +489,6 @@
         <a href="mailto:yl889@sussex.ac.uk">Email</a>
         <a href="sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
       </nav>
-
     </div>
   </footer>
 

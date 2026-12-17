@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-lang="zh" data-theme="light">
+<html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>简历 · 刘一苇</title>
   <meta name="description" content="刘一苇（Yiwei Liu）的简历：教育背景、实习经历、技能、竞赛获奖与项目经历。">
   <meta name="author" content="Yiwei Liu">
-  <meta name="theme-color" content="#fbfbf8" id="theme-color">
+  <meta name="theme-color" content="#0a0e12">
 
   <link rel="canonical" href="https://lywlywlywlywlyw.github.io/cv/">
 
@@ -22,33 +22,29 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="manifest" href="../assets/img/manifest.json">
 
-  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- Apply saved language / theme before first paint (no flash). -->
+  <!-- Apply saved language before first paint (no flash). -->
   <script>
     (function () {
       var d = document.documentElement;
-      var params = new URLSearchParams(window.location.search);
-      var allowed = { lang: ["zh", "en"], theme: ["light", "dark"] };
-      ["lang", "theme"].forEach(function (key) {
-        var value = params.get(key);
-        if (allowed[key].indexOf(value) === -1) {
-          try { value = localStorage.getItem(key); } catch (e) { value = null; }
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
         }
-        if (allowed[key].indexOf(value) !== -1) {
-          d.setAttribute("data-" + key, value);
-          if (key === "lang") d.setAttribute("lang", value === "zh" ? "zh-CN" : "en");
-        }
-      });
+      } catch (e) { /* first visit or storage disabled */ }
     })();
   </script>
 
-  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/script.js" defer></script>
 </head>
 
 <!--
   【这里替换成你自己的信息】
-  - 教育 / 实习 / 技能 / 获奖 / 项目：直接修改下方双语段落
+  - 教育 / 实习 / 技能 / 获奖 / 项目：直接修改下方双语段落（项目共 9 个，project-1 至 project-9）
   - 头像：替换 /assets/img/profile.jpg 与 profile.webp
   - 邮箱：搜索 yl889@sussex.ac.uk
   - 博客入口：首页 index.html 的「博客入口」注释
@@ -73,7 +69,7 @@
             <span class="lang-zh">刘一苇</span>
             <span class="lang-en">Yiwei Liu</span>
           </span>
-          <span class="brand-meta">AI · CV · AGENTS</span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
         </span>
       </a>
 
@@ -98,7 +94,6 @@
 
       <div class="header-tools">
         <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
-        <button class="tool-button" id="theme-toggle" type="button" aria-label="切换为深色模式">深色</button>
       </div>
 
     </div>
@@ -122,8 +117,8 @@
         <span class="lang-en">Education, internships, skills, awards and projects.</span>
       </p>
       <p class="page-hero__updated">
-        <span class="lang-zh">更新于 2026.01</span>
-        <span class="lang-en">Last updated Jan 2026</span>
+        <span class="lang-zh">更新于 2026.02</span>
+        <span class="lang-en">Last updated Feb 2026</span>
       </p>
 
       <div class="page-hero__actions">
@@ -153,9 +148,11 @@
         </div>
         <div class="section-body">
           <ul class="chip-list">
-            <li class="chip"><span class="lang-zh">智能体（Agent）</span><span class="lang-en">Agents</span></li>
-            <li class="chip"><span class="lang-zh">工作流（Workflow）与编排</span><span class="lang-en">Workflow orchestration</span></li>
-            <li class="chip"><span class="lang-zh">检索增强生成（RAG）</span><span class="lang-en">RAG (retrieval-augmented generation)</span></li>
+            <li class="chip"><span class="lang-zh">智能体运行时（Agent Harness）</span><span class="lang-en">Agent runtimes (harnesses)</span></li>
+            <li class="chip"><span class="lang-zh">工具调用与 Agent Loop</span><span class="lang-en">Tool calling &amp; the agent loop</span></li>
+            <li class="chip"><span class="lang-zh">上下文压缩与错误恢复</span><span class="lang-en">Context compaction &amp; error recovery</span></li>
+            <li class="chip"><span class="lang-zh">多智能体协作</span><span class="lang-en">Multi-agent collaboration</span></li>
+            <li class="chip"><span class="lang-zh">工作流编排与 RAG</span><span class="lang-en">Workflow orchestration &amp; RAG</span></li>
           </ul>
         </div>
       </div>
@@ -177,7 +174,7 @@
           <ol class="timeline">
 
             <li class="timeline-item">
-              <div class="timeline-date">2024.09 – 2026.01</div>
+              <div class="timeline-date">2024.09 – 2026.02</div>
               <div class="timeline-body">
                 <h3>
                   <span class="lang-zh">萨塞克斯大学</span>
@@ -188,6 +185,10 @@
                   <span class="lang-en">M.S. in Artificial Intelligence and Adaptive Systems</span>
                 </p>
                 <ul class="bullet-list">
+                  <li>
+                    <span class="lang-zh">已于 2026 年 2 月毕业</span>
+                    <span class="lang-en">Graduated February 2026</span>
+                  </li>
                   <li>
                     <span class="lang-zh"><strong>核心课程：</strong>图像处理、自然语言处理、机器学习、动物与机器智能、智能系统技术、自适应系统、Python 编程</span>
                     <span class="lang-en"><strong>Core courses:</strong> Image Processing, Natural Language Processing, Machine Learning, Intelligence in Animals and Machines, Intelligent Systems Techniques, Adaptive Systems, Python Programming</span>
@@ -326,6 +327,7 @@
 
         <div class="section-body skills-layout">
           <ul class="chip-list">
+            <li class="chip">Agent Harness / MCP</li>
             <li class="chip">Python / PyTorch</li>
             <li class="chip">FastAPI / Flask</li>
             <li class="chip">Computer Vision</li>
@@ -429,6 +431,69 @@
             <article class="project-detail" id="project-1">
               <div class="project-detail__head">
                 <span class="project-index">01</span>
+                <span class="project-tags"><span class="tag">Agent Loop</span><span class="tag">26 tools</span><span class="tag">Multi-Agent</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">easycode · 集成式 Agent Harness（学习版）</span>
+                <span class="lang-en">easycode · Integrated Agent Harness</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">用约 3700 行 Python 从零实现编码智能体运行时：26 个内置工具（bash/文件编辑/任务板/worktree/MCP 等）、Hooks 拦截、定时/后台/团队事件注入与动态系统提示词</span>
+                  <span class="lang-en">Built a coding-agent runtime from scratch in ~3.7K lines of Python: 26 built-in tools (bash, file editing, task board, worktrees, MCP), hook interception, cron/background/team event injection, and dynamic system prompts</span>
+                </li>
+                <li>
+                  <span class="lang-zh">实现任务板（依赖图防环 + 跨进程文件锁）、JSONL 信箱多智能体协作（计划审批/关闭协议）、四层上下文压缩、429/529 指数退避与备用模型降级、长期记忆提取与检索</span>
+                  <span class="lang-en">Implemented a task board (dependency-cycle-proof, cross-process file locks), mailbox-based multi-agent teamwork with plan-approval/shutdown protocols, 4-layer context compaction, 429/529 exponential backoff with model fallback, and long-term memory extraction &amp; retrieval</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-2">
+              <div class="project-detail__head">
+                <span class="project-index">02</span>
+                <span class="project-tags"><span class="tag">352 lines</span><span class="tag">Teaching</span><span class="tag">Loop</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">mini · 352 行看懂 Agent Loop</span>
+                <span class="lang-en">mini · The Agent Loop in 352 Lines</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">单文件、只依赖 openai SDK、四个工具的最小 harness：把停止条件、参数分发、结果回填与边界防护四件本质事情讲到能读懂</span>
+                  <span class="lang-en">A minimal single-file harness (openai SDK, four tools) teaching the four essentials: stop conditions, argument dispatch, result feedback and boundary guards</span>
+                </li>
+                <li>
+                  <span class="lang-zh">配套架构图、五个由易到难的练习与自测题，作为理解主项目 easycode 的入口教程</span>
+                  <span class="lang-en">Ships with an architecture map, five graded exercises and self-check questions as the on-ramp to the full easycode runtime</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-3">
+              <div class="project-detail__head">
+                <span class="project-index">03</span>
+                <span class="project-tags"><span class="tag">SWE-bench</span><span class="tag">Terminal-Bench</span><span class="tag">Docker</span></span>
+              </div>
+              <h3>
+                <span class="lang-zh">mini-harness · 可评测的轻量 harness</span>
+                <span class="lang-en">mini-harness · A Benchmark-Ready Lightweight Harness</span>
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="lang-zh">约 1700 行的可基线化 harness：Pydantic 定义工具（schema/校验/执行一体）、Docker 沙箱（禁网/只读/资源限额）、流式输出、单文件 TUI 与会话记忆</span>
+                  <span class="lang-en">A ~1.7K-line baseline-ready harness: Pydantic-defined tools (schema, validation and execution in one), a hardened Docker sandbox (no network, read-only FS, resource limits), streaming output, a single-file TUI and session memory</span>
+                </li>
+                <li>
+                  <span class="lang-zh">在 SWE-bench Verified 取得 80.2%（401/500）、Terminal-Bench 2.1 取得 69.44%（309/445），模型 DeepSeek；自报结果，非官方排名</span>
+                  <span class="lang-en">Scored 80.2% on SWE-bench Verified (401/500) and 69.44% on Terminal-Bench 2.1 (309/445) with DeepSeek; self-reported results, not an official rank</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="project-detail" id="project-4">
+              <div class="project-detail__head">
+                <span class="project-index">04</span>
                 <span class="project-tags"><span class="tag">Coze</span><span class="tag">Workflow</span><span class="tag">TTS</span></span>
               </div>
               <h3>
@@ -447,9 +512,9 @@
               </ul>
             </article>
 
-            <article class="project-detail" id="project-2">
+            <article class="project-detail" id="project-5">
               <div class="project-detail__head">
-                <span class="project-index">02</span>
+                <span class="project-index">05</span>
                 <span class="project-tags"><span class="tag">Dify</span><span class="tag">Prompt</span><span class="tag">Workflow</span></span>
               </div>
               <h3>
@@ -468,9 +533,9 @@
               </ul>
             </article>
 
-            <article class="project-detail" id="project-3">
+            <article class="project-detail" id="project-6">
               <div class="project-detail__head">
-                <span class="project-index">03</span>
+                <span class="project-index">06</span>
                 <span class="project-tags"><span class="tag">ML</span><span class="tag">RL</span><span class="tag">scikit-learn</span></span>
               </div>
               <h3>
@@ -489,9 +554,9 @@
               </ul>
             </article>
 
-            <article class="project-detail" id="project-4">
+            <article class="project-detail" id="project-7">
               <div class="project-detail__head">
-                <span class="project-index">04</span>
+                <span class="project-index">07</span>
                 <span class="project-tags"><span class="tag">OpenCV</span><span class="tag">CV</span></span>
               </div>
               <h3>
@@ -510,9 +575,9 @@
               </ul>
             </article>
 
-            <article class="project-detail" id="project-5">
+            <article class="project-detail" id="project-8">
               <div class="project-detail__head">
-                <span class="project-index">05</span>
+                <span class="project-index">08</span>
                 <span class="project-tags"><span class="tag">ML</span><span class="tag">Forecasting</span></span>
               </div>
               <h3>
@@ -527,9 +592,9 @@
               </ul>
             </article>
 
-            <article class="project-detail" id="project-6">
+            <article class="project-detail" id="project-9">
               <div class="project-detail__head">
-                <span class="project-index">06</span>
+                <span class="project-index">09</span>
                 <span class="project-tags"><span class="tag">KMeans</span><span class="tag">pandas</span></span>
               </div>
               <h3>
