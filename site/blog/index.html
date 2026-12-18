@@ -245,27 +245,6 @@
           </div>
           <ul class="blog-list" id="blog-list">
 
-            <li data-date="2026-12-17">
-              <a class="blog-card" href="anaconda-to-uv/">
-                <div class="blog-card__top">
-                  <span class="blog-card__date">2026-12-17</span>
-                  <span class="blog-card__tags"><span class="tag">python</span><span class="tag">uv</span><span class="tag">tutorial</span></span>
-                </div>
-                <h3>
-                  <span class="lang-zh">从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单</span>
-                  <span class="lang-en">From Anaconda to uv: Six Months of Lessons and Pitfalls</span>
-                </h3>
-                <p>
-                  <span class="lang-zh">用了半年 uv 之后，我把 Anaconda 从主力机上彻底请出去了。这篇聊聊两者到底差在哪、命令怎么对照、深度学习场景怎么搭配，以及 Windows 下那些文档里不会写的坑。</span>
-                  <span class="lang-en">Six months of real-world experience migrating from conda to uv: command cheat sheet, the conda+uv combo for deep learning, and Windows pitfalls.</span>
-                </p>
-                <span class="project-more">
-                  <span class="lang-zh">阅读全文</span><span class="lang-en">Read post</span>
-                  <span class="arrow" aria-hidden="true">↗</span>
-                </span>
-              </a>
-            </li>
-
             <li data-date="2026-12-18">
               <a class="blog-card" href="built-my-own-claude-code/">
                 <div class="blog-card__top">
@@ -279,6 +258,27 @@
                 <p>
                   <span class="lang-zh">大模型只会吐 token，是 harness 把 token 变成了能干活的进程。我花了几千行代码从零造了一个编码 Agent，这篇把 loop、上下文压缩、多智能体信箱这些机制全部拆开讲一遍，附我踩过的每一个坑。</span>
                   <span class="lang-en">After months of watching agents amaze me, I built one from scratch — a few thousand lines of Python covering the agent loop, four-layer context compaction and mailbox-based multi-agent collaboration. Every mechanism, taken apart.</span>
+                </p>
+                <span class="project-more">
+                  <span class="lang-zh">阅读全文</span><span class="lang-en">Read post</span>
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </li>
+
+            <li data-date="2026-12-17">
+              <a class="blog-card" href="anaconda-to-uv/">
+                <div class="blog-card__top">
+                  <span class="blog-card__date">2026-12-17</span>
+                  <span class="blog-card__tags"><span class="tag">python</span><span class="tag">uv</span><span class="tag">tutorial</span></span>
+                </div>
+                <h3>
+                  <span class="lang-zh">从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单</span>
+                  <span class="lang-en">From Anaconda to uv: Six Months of Lessons and Pitfalls</span>
+                </h3>
+                <p>
+                  <span class="lang-zh">用了半年 uv 之后，我把 Anaconda 从主力机上彻底请出去了。这篇聊聊两者到底差在哪、命令怎么对照、深度学习场景怎么搭配，以及 Windows 下那些文档里不会写的坑。</span>
+                  <span class="lang-en">Six months of real-world experience migrating from conda to uv: command cheat sheet, the conda+uv combo for deep learning, and Windows pitfalls.</span>
                 </p>
                 <span class="project-more">
                   <span class="lang-zh">阅读全文</span><span class="lang-en">Read post</span>
@@ -351,7 +351,8 @@
           if (aPh) return 1; /* placeholder last in both modes */
           if (bPh) return -1;
           var cmp = da < db ? -1 : da > db ? 1 : 0;
-          return mode === "oldest" ? -cmp : cmp;
+          /* "newest" = descending (newest first); "oldest" = ascending. */
+          return mode === "newest" ? -cmp : cmp;
         });
         if (animate) {
           items.forEach(function (li) { li.classList.add("is-sorting"); });

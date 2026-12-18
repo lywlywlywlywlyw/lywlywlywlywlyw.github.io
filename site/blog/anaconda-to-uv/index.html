@@ -272,10 +272,101 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
           </div>
 
           <div class="lang-en">
-            <p>This post shares what I learned after six months of migrating from Anaconda to <strong>uv</strong>, the Rust-based Python package manager from Astral. It explains where conda and uv genuinely differ (install size, environment layout, dependency resolution, and lock files), and includes a full command cheat sheet mapping every common conda workflow to its uv equivalent.</p>
-            <p>It also covers my real-world daily workflow, the conda + uv combo for deep learning (conda manages the CUDA/PyTorch environment while uv handles everything else), and a checklist of Windows-specific pitfalls I personally hit — from PowerShell execution policies and path-length limits to cache relocation, mirror configuration, and Python version pinning.</p>
-            <p>The post closes with a five-step migration path: install uv, understand the differences, memorize the command cheat sheet, adopt the workflow, and let conda and uv coexist where CUDA is involved.</p>
-            <p>Full article is in Chinese; the command tables are language-agnostic.</p>
+            <p>So here&rsquo;s the story.</p>
+            <p>Half a year ago, my main machine was still Anaconda&rsquo;s kingdom. The base environment was piled with packages installed at some who-knows-when, scrolling <code>conda list</code> all the way down was an endless chore, the C drive had three or four environments each hogging several GB, and every time I opened PyCharm I had to wait for it to slowly index everything. Then one day I was working on an old project, and right after <code>conda activate</code> the import just blew up &mdash; the error message was so long I couldn&rsquo;t even be bothered to read it.</p>
+            <p>That was the moment I thought: time for a change.</p>
+            <p>It&rsquo;s not that conda is bad &mdash; it&rsquo;s plenty good, and for the whole scientific-computing stack it handles dependencies perfectly well. But for someone like me who spends most of the time writing Python and only occasionally touches deep learning, it&rsquo;s too heavy. Heavy like installing an entire family-bundle suite just for a feature you&rsquo;ll use three times.</p>
+            <p>So I switched to uv.</p>
+            <p>Half a year later, Anaconda has been completely uninstalled from my main machine. This post dumps out everything I&rsquo;ve picked up and every pitfall I&rsquo;ve stepped into over these six months. If you&rsquo;re also considering the migration, I hope this helps you skip a few detours.</p>
+            <p>First things first: what is uv?</p>
+            <p>It&rsquo;s the Rust-based Python package manager from Astral &mdash; yes, the same people who make ruff. It does roughly the same job as the pip + virtualenv + pip-tools + pyenv family of four, but it&rsquo;s absurdly fast. How fast? To install the same set of dependencies, conda takes about the time it takes to brew a cup of tea; with uv, you barely look up from hitting Enter and it&rsquo;s already done.</p>
+            <p>Why so fast? The core is a global cache plus hard links. Once a package has been installed anywhere, the next project hard-links straight from the cache &mdash; no re-download, no re-extract. On disk it may look like ten projects each have their own numpy, but underneath it&rsquo;s the same file. That&rsquo;s also why disk usage actually went down after I switched to uv &mdash; more on that later.</p>
+
+            <h2 id="migration-steps">Migration steps</h2>
+            <p>If you&rsquo;re actually going to migrate, just follow the five steps below.</p>
+
+            <h3>Step 1: Install uv</h3>
+            <div class="code-block">
+              <span class="code-lang">bash</span>
+              <pre><code># Windows PowerShell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+            </div>
+            <p>After installing, if <code>uv --version</code> prints a version number, you&rsquo;re good.</p>
+
+            <h3>Step 2: Understand the core differences</h3>
+            <div class="table-wrap"><table class="post-table">
+              <thead>
+                <tr><th>Comparison</th><th>Anaconda / conda</th><th>uv</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Language &amp; architecture</td><td>Python, heavy</td><td>Single Rust binary, light</td></tr>
+                <tr><td>Install size</td><td>Several GB and up</td><td>One exe, a few dozen MB</td></tr>
+                <tr><td>Where environments live</td><td>Centralized in the envs directory</td><td>A <code>.venv</code> inside each project</td></tr>
+                <tr><td>Dependency resolution</td><td>Slow &mdash; sometimes it resolves until the end of time</td><td>Blazing fast, concurrent resolution in Rust</td></tr>
+                <tr><td>Lock file</td><td>environment.yml (not precise)</td><td>uv.lock (fully locked, with hashes)</td></tr>
+                <tr><td>Python version management</td><td>Installed via conda</td><td>uv python install 3.12</td></tr>
+                <tr><td>Deep learning CUDA support</td><td>A strength &mdash; can install the CUDA runtime</td><td>A weak spot &mdash; PyTorch GPU needs workarounds</td></tr>
+                <tr><td>Disk usage</td><td>Each environment is separate; lots of duplicated packages</td><td>Global cache with hard links &mdash; saves a ton</td></tr>
+                <tr><td>Ecosystem</td><td>The conda ecosystem</td><td>The PyPI ecosystem, a drop-in pip replacement</td></tr>
+              </tbody>
+            </table></div>
+            <p>The one worth expanding on here is the lock file. conda&rsquo;s environment.yml doesn&rsquo;t actually pin versions &mdash; write numpy and you get the latest, only write 1.26 and you get 1.26. uv.lock, on the other hand, locks down the exact version and hash of every single package in the entire dependency tree. When a teammate gets your project and runs <code>uv sync</code>, the environment they get is character-for-character identical to yours. In the conda era this meant manually exporting with pip freeze and then manually maintaining it &mdash; basically nobody sticks with that.</p>
+
+            <h3>Step 3: Memorize the command cheat sheet</h3>
+            <p>The biggest hurdle in migrating is muscle memory, so I&rsquo;ve gathered all the common mappings right here.</p>
+            <div class="table-wrap"><table class="post-table">
+              <thead>
+                <tr><th>What you want to do</th><th>The conda way</th><th>The uv way</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Create an environment</td><td>conda create -n myenv python=3.12</td><td>uv venv (creates a .venv in the project)</td></tr>
+                <tr><td>Activate an environment</td><td>conda activate myenv</td><td>.venv\Scripts\activate (Win)</td></tr>
+                <tr><td>Install a package</td><td>conda install numpy</td><td>uv add numpy</td></tr>
+                <tr><td>Install all project dependencies</td><td>conda env create -f environment.yml</td><td>uv sync</td></tr>
+                <tr><td>Delete an environment</td><td>conda env remove -n myenv</td><td>Just delete the .venv folder</td></tr>
+                <tr><td>List environments</td><td>conda env list</td><td>Look for the .venv in each project directory</td></tr>
+                <tr><td>Install Python</td><td>conda install python=3.12</td><td>uv python install 3.12</td></tr>
+                <tr><td>Run a script</td><td>python train.py</td><td>uv run train.py</td></tr>
+                <tr><td>Run a tool once</td><td>pipx install ruff</td><td>uvx ruff</td></tr>
+                <tr><td>Export dependencies</td><td>pip freeze &gt; requirements.txt</td><td>uv.lock is maintained automatically &mdash; no export needed</td></tr>
+              </tbody>
+            </table></div>
+            <p>A few points worth calling out.</p>
+            <p><code>uv run</code> is the command I most recommend building a habit around: before running, it automatically checks that the virtual environment exists and that the dependencies match the lock file, and syncs automatically if they don&rsquo;t. In other words, you never have to activate an environment manually &mdash; just run <code>uv run python train.py</code> in the project and it takes care of everything itself. I&rsquo;ve been using it for half a year, and now I basically never <code>activate</code> anymore.</p>
+            <p><code>uvx</code> is the equivalent of pipx &mdash; great for one-off tools. <code>uvx ruff check .</code> just runs, without polluting any environment; the tool comes and goes without a trace.</p>
+
+            <h3>Step 4: Adopt my current full workflow</h3>
+            <p>Now that we&rsquo;ve covered the commands, let me walk through my actual daily workflow, which breaks into three scenarios.</p>
+            <p><strong>New projects</strong>. The flow is three steps: <code>uv init</code> generates a pyproject.toml, then <code>uv add fastapi uvicorn</code> installs the dependencies, and you run it with <code>uv run</code>. No activate, no envs directory &mdash; everything lives in the project folder. Deleting a project is just deleting the folder; clean.</p>
+            <p><strong>Taking over an old project</strong>. Old projects usually only have a requirements.txt, and uv handles that directly &mdash; <code>uv add -r requirements.txt</code> and you&rsquo;re done in one shot; it parses everything and generates a uv.lock automatically. From then on, that project is officially managed by uv.</p>
+            <p><strong>Global tools</strong>. All the CLI tools I used to install with pipx now go through <code>uv tool install</code> &mdash; same effect, faster.</p>
+
+            <h3>Step 5: For deep learning, let conda and uv team up</h3>
+            <p>This is the part a lot of people agonize over when migrating &mdash; I got stuck here too at first.</p>
+            <p>The issue is the GPU build of PyTorch. Its CUDA runtime dependencies can be installed straight into the environment by conda, but uv goes through the PyPI ecosystem, and the torch GPU builds on PyPI need to pair with system-level CUDA. And wrestling with CUDA on Windows is famously crash-prone.</p>
+            <p>So my current setup is: deep learning projects keep using conda to manage the CUDA environment, and everything else goes through uv. The division of labor looks like this.</p>
+            <p>conda does exactly one thing: create a PyTorch environment with CUDA, and once it&rsquo;s set up you basically never touch it again. Business code and all other dependencies go through uv &mdash; the torch imported in the training script comes from the conda environment, the other packages come from the uv environment, and the two are combined via paths. It sounds a bit convoluted, but in practice you just activate the conda environment first, then run the script with <code>uv run --no-sync</code> so uv doesn&rsquo;t overwrite the torch that conda installed.</p>
+            <p>If your project only runs CPU builds, or you&rsquo;re already using the torch builds on PyPI that bundle CUDA, then you can absolutely go all-uv without ever touching conda. About sixty percent of my projects are pure uv these days.</p>
+
+            <h2 id="windows-pitfalls">Windows-specific pitfalls &mdash; all of them mine</h2>
+            <p>This is the section I most wanted to write, because uv&rsquo;s docs don&rsquo;t say much about Windows, and I&rsquo;ve hit every single one of these.</p>
+
+            <h3>Checklist and common fixes</h3>
+            <p>Below I&rsquo;ve gathered the Windows pitfalls scattered through the post, so you can go through them one by one during your migration.</p>
+            <p><strong>Pitfall 1: the PowerShell execution policy</strong>. You get &ldquo;running scripts is disabled&rdquo; when activating the virtual environment. This is a restriction from the Windows default policy; the fix is to run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> in an admin PowerShell &mdash; done for good.</p>
+            <p><strong>Pitfall 2: path length</strong>. Deep project paths plus long package names &mdash; the old pip-era problem shows up with uv occasionally too. Keep your projects shallower; don&rsquo;t nest them seven or eight folders deep.</p>
+            <p><strong>Pitfall 3: cache relocation</strong>. uv&rsquo;s default cache lives in the user directory on C:, and it keeps growing bigger and bigger. Use <code>uv cache dir</code> to find it, then set the <code>UV_CACHE_DIR</code> environment variable to move it to D:. After moving, remember to run <code>uv cache prune</code> once to clear the old cache.</p>
+            <p><strong>Pitfall 4: mirrors in China</strong>. uv supports the same mirror configuration as pip &mdash; add a <code>[[tool.uv.index]]</code> in pyproject.toml pointing to the Tsinghua or Aliyun mirror, and speeds can jump from tens of KB/s to hundreds of MB/s. I strongly recommend setting this up from the very start.</p>
+            <p><strong>Pitfall 5: Python versions in team collaboration</strong>. uv.lock pins dependencies but not the Python patch version &mdash; one teammate on 3.12.1, another on 3.12.7, and weird issues pop up now and then. Add a <code>.python-version</code> file in the project with the exact version written down, and uv will pick it up automatically.</p>
+            <p><strong>Pitfall 6: a note for PyCharm users</strong>. PyCharm&rsquo;s native support for uv is still mediocre. After creating a project, just manually point the interpreter at the project&rsquo;s <code>.venv\Scripts\python.exe</code>; don&rsquo;t use PyCharm&rsquo;s built-in virtual-environment creation, because that bypasses the lock file uv generated.</p>
+
+            <h3>Six months in, my conclusion</h3>
+            <p>Honestly, I don&rsquo;t know whether uv will end up as everyone&rsquo;s default setup, and my own experience is still rough around the edges &mdash; but the feel of these six months is clear.</p>
+            <p>Light, fast, disk-friendly, and the lock file makes collaboration no longer a mystery. It smoothly took over Python version management too, does pipx&rsquo;s job as well, and I genuinely trust the tool-building taste of the ruff team.</p>
+            <p>If I have to name downsides: for the GPU deep-learning ecosystem, conda is still the less painful option for now, and uv is also just too young &mdash; with certain obscure packages you occasionally get a small surprise on compatibility, which is basically always solved by upgrading uv.</p>
+            <p>My advice: start new projects with uv directly, migrate old projects whenever you next have to touch them, and keep conda for CUDA in deep learning. No need for a one-size-fits-all approach &mdash; tools are for using, not for picking sides with.</p>
+            <p>If this post was at least a little useful, feel free to bookmark it &mdash; when you migrate, just follow the command cheat sheet step by step. And if you step into a new pitfall, come find me on GitHub and let&rsquo;s chat.</p>
+            <p>That&rsquo;s all. Thanks for reading &mdash; see you next time.</p>
           </div>
 
           <p class="post-backlinks">
