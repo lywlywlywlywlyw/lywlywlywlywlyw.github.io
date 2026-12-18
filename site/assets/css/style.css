@@ -883,6 +883,33 @@ html[data-lang="en"] .lang-zh {
 }
 
 /* --------------------------------------------------------------------------
+   Giscus comments mount
+   -------------------------------------------------------------------------- */
+
+.giscus-mount {
+  max-width: 860px;
+}
+
+.giscus-mount iframe {
+  color-scheme: light dark;
+}
+
+/* Fallback notice shown when giscus has not loaded (e.g. not yet configured). */
+.giscus-fallback {
+  padding: 18px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(17, 26, 35, 0.6);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.giscus-fallback a {
+  color: var(--cyan);
+}
+
+/* --------------------------------------------------------------------------
    Contact panel
    -------------------------------------------------------------------------- */
 
