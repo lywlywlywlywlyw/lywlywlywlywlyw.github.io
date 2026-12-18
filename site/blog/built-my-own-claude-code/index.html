@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我花几千行代码，亲手造了一个 Claude Code · 刘一苇</title>
+  <meta name="description" content="大模型只会吐 token，是 harness 把 token 变成了能干活的进程。我花了几千行代码从零造了一个编码 Agent，这篇把 loop、上下文压缩、多智能体信箱这些机制全部拆开讲一遍，附我踩过的每一个坑。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/built-my-own-claude-code/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我花几千行代码，亲手造了一个 Claude Code / I Built My Own Claude Code From Scratch">
+  <meta property="og:description" content="大模型只会吐 token，是 harness 把 token 变成了能干活的进程。我花了几千行代码从零造了一个编码 Agent，这篇把 loop、上下文压缩、多智能体信箱这些机制全部拆开讲一遍，附我踩过的每一个坑。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/built-my-own-claude-code/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+</head>
+
+<body class="post-page" data-title-zh="我花几千行代码，亲手造了一个 Claude Code · 刘一苇" data-title-en="I Built My Own Claude Code · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-18
+      </p>
+      <h1>
+        <span class="lang-zh">我花几千行代码，亲手造了一个 Claude Code</span>
+        <span class="lang-en">I Built My Own Claude Code From Scratch</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">大模型只会吐 token，是 harness 把 token 变成了能干活的进程。我花了几千行代码从零造了一个编码 Agent，这篇把 loop、上下文压缩、多智能体信箱这些机制全部拆开讲一遍，附我踩过的每一个坑。</span>
+        <span class="lang-en">After months of watching agents amaze me, I built one from scratch — a few thousand lines of Python covering the agent loop, four-layer context compaction and mailbox-based multi-agent collaboration. Every mechanism, taken apart.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body prose">
+
+          <div class="lang-zh">
+            <p>事情是这样的。</p>
+            <p>上个月我在用 DeepSeek 跑一个稍微长一点的任务，一个 agent 帮我改代码，改到一半上下文爆了，它把前面干的事全忘了，然后一本正经地跟我说，我们从头开始吧。</p>
+            <p>我当时就盯着屏幕愣了好几秒。</p>
+            <p>不是气，是好奇。它为什么会忘？为什么 Claude Code 跑同样的任务就能记住？这个中间到底隔着一层什么？</p>
+            <p>想了几天我发现一件事，我们对 Agent 的所有惊叹，几乎都发生在「它怎么这么聪明」上，但没人聊过「它为什么不傻」。聪明是模型的事，不傻，是 harness 的事。这个词我在读完几个开源项目的源码之后才真正理解，模型只会吐 token，token 什么都不是，是 harness 负责把它变成一个能干活的进程，决定它什么时候停，帮它调工具，把结果喂回给它，在上下文爆炸之前想办法压缩，在模型犯蠢的时候把它捞回来。</p>
+            <p>这一层没有人给我讲明白过，官方文档里也找不到。</p>
+            <p>所以我自己造了一个。</p>
+            <p>花了几个月，几千行 Python，一个能跑通「提问 → 调工具 → 拿结果 → 继续想」完整循环的编码 Agent，工具调用、任务板、多智能体协作、上下文压缩、错误恢复，全都手写了。今天就带你把这套东西拆开看一遍，看完你会发现，那些让你惊叹的 Agent，拆开之后，骨架其实很简单。</p>
+            <p>先说一个小实验。</p>
+            <p>我在写主项目之前，先写了个 352 行的迷你版，单文件，只依赖 openai 库，四个工具，跑一次任务大概花几分钱。这 352 行是我整个认知转变的地方，因为它把「Agent 是什么」压缩到了一个人能一口气读完的长度。</p>
+            <p>读完你会发现，Agent 没有魔法。</p>
+            <p>它的全部状态，就是一个越变越长的消息列表。你问它一句话，列表里多一条你的提问。模型回你，列表里多一条它的回复，这条回复里可能夹着「我要调 list_files 这个工具」。你的程序真的去执行，把结果塞回去，列表里又多一条。模型看着这个列表继续想，直到它觉得说完了，不再要求调工具，循环结束。</p>
+            <p>就这么点事。</p>
+            <p>你想想看，那些号称全自动干活的 Agent，说到底就是把这个循环跑了几百上千次，中间穿插着压缩、重试、防呆。理解了这一点，你看 Claude Code 的发布会、看那些 Agent 演示，心态会完全不一样，你会知道哪些是模型的功劳，哪些是 harness 的。</p>
+            <p>这个 352 行版本我留在了 GitHub 上，还配了五个练习和自测题，想入门的直接搜 mini 就能找到，后面提到的所有机制，都是从这 352 行长出去的。</p>
+            <p>顺着上面的再聊聊主项目。</p>
+            <p>主项目大概三千七百行 Python，名字就叫 easycode。它的核心循环和迷你版一模一样，区别只在于每个环节都长出了血肉。我挑三个最值得讲的机制说，分别是 loop 本身、上下文压缩、多智能体协作。这三个正好对应 Agent 从「能跑」到「能干活」再到「能组队干活」的三级台阶。</p>
+            <p>第一级台阶，loop。</p>
+            <p>听名字很朴素，但整个项目里最反直觉的设计就藏在这。我的 agent_loop 是一个 while True，没有轮数上限。</p>
+            <p>对，你没看错，一个生产向的 Agent，主循环不设防。</p>
+            <p>这个设计我纠结了很久，最后还是这么写了，理由是这个循环的天然出口是「模型不再要求调工具」，而上下文压缩会在爆炸前兜底。但我在写复盘文档的时候还是把这个缺口老老实实记了下来，因为理论上模型可以陷入死循环，反复调同一个失败的工具，token 就这么哗哗地流。</p>
+            <p>说到这个我想起来一件事，这个坑其实是我自己踩出来的。</p>
+            <p>有次我让 agent 跑一个数据清洗任务，它写了一个有 bug 的脚本，跑失败，它改，还是失败，它还改。我在旁边看着终端一行一行往下滚，前两次我觉得它在思考，第三次我就坐直了，第四次我直接按了 Ctrl+C。那天晚上我给 loop 加了无进展检测的 todo，写进了文档，还没实现。</p>
+            <p>这件事让我对「Agent 的可靠性」有了很具体的感受，模型不会主动认输，它会一直试，试到你心疼钱为止。你作为 harness 的 author，得替它心疼。</p>
+            <p>好，回到 loop 本身，除了循环体，loop 上还挂了三样东西。</p>
+            <p>一是工具分发，26 个内置工具，bash、文件读写编辑、glob、任务板、worktree、MCP，schema 和 handler 分开注册，模型看到的是说明书，程序执行的是真函数。二是 Hooks，四类事件钩子，UserPromptSubmit、PreToolUse、PostToolUse、Stop，权限校验就挂在 PreToolUse 上，bash 执行前会问一句 Allow? [y/N]，这个设计来自我一次真实的惊吓，后面细说。三是事件注入，定时任务、后台任务、团队消息，都可以塞进循环，让 Agent 在「没人理它」的时候也有事干。</p>
+            <p>第二级台阶，上下文压缩。</p>
+            <p>这是我认为整个 harness 里最值得抄的一个设计，因为我第一次在真实项目里被上下文爆掉的那一刻，就是文章开头那个瞬间。</p>
+            <p>我的方案是四层，一层比一层狠。</p>
+            <p>第一层，工具结果预算。所有工具调用的结果加起来超过 200KB 就开始动刀，超长的输出直接落盘，回传给模型的只有一个文件路径。这一层几乎无感，但能挡掉大部分浪费，因为 Agent 的工具输出经常又大又没用，一个 ls 能刷出几百行。</p>
+            <p>第二层，截断旧消息。消息数超过 50 条，把中间的过程裁掉，只保留最近的部分和几条关键结果。</p>
+            <p>第三层，模型摘要交接。真的让模型自己写一份「前面发生了什么」的状态摘要，用摘要替代原始历史。这一层的体感非常奇妙，模型写的摘要比你自己写的还准，因为它知道自己需要什么。</p>
+            <p>第四层，应急压缩。前面三层都没拦住，模型返回了 prompt too long 错误，这时候立刻触发一次压缩，把错误变成一次抢救的机会，而不是整个任务的终点。</p>
+            <p>四层下来，我的 Agent 跑长任务的上下文稳定多了。但这里有个更隐蔽的坑，是我在 DeepSeek 上踩的，必须单独说。</p>
+            <p>DeepSeek 的思考模式默认开启，而且只要请求里带了 tools，后续每一轮请求都必须把历史轮次的 reasoning_content 原样回传，少一次就是 400。我第一次撞上这个错误的时候，盯着那个报错看了半天没看懂，什么叫做「消息结构不合法」，我的消息结构哪里不合法了？</p>
+            <p>后来才搞明白，思考模式下模型每一轮的思考过程也是历史的一部分，你不带回去，协议就认为你的历史缺了一块。这个坑在官方文档里只有一句话，我在代码里加了一行 reasoning_content 回传才解决。为这个，我最后把思考模式默认关了，快、省、稳，多轮工具调用场景下关掉思考反而更合理。</p>
+            <p>所以你看，Agent 开发的真实体验就是这样，90% 的时间在跟协议和边界条件搏斗，真正的「智能」部分反而几分钟就写完了。</p>
+            <p>第三级台阶，多智能体。</p>
+            <p>这部分是我花心思最多的，也是我觉得最容易被误解的。</p>
+            <p>很多人以为多智能体就是开几个窗口聊天，实际上真正的难点在协作的工程问题，任务怎么分，状态怎么共享，两个 Agent 同时改一个文件怎么办，一个 Agent 死了怎么收尾。</p>
+            <p>我的方案是三件套。</p>
+            <p>任务板。JSON 文件持久化，每个任务有状态和依赖关系，创建任务时可以声明「我被谁 block」，依赖图做防环检查，认领和归属都有记录。两个 Agent 抢同一个任务的时候，靠文件锁解决，这里有个跨平台的坑，Windows 上没有 fcntl.flock，得用 msvcrt.locking 走另一套代码，我两台机器来回切的时候被这个坑教育过，同一个逻辑分支要维护两套加锁实现，想想就头大。</p>
+            <p>信箱。JSONL 文件当消息总线，每个 Agent 一个收件箱，发消息就是追加一行，读消息就是消费一个文件。土吗？特别土。但可靠、可审计、崩溃了不丢消息，我一开始想过上消息队列，后来发现对于单机多进程这个场景，文件就是最简单的消息队列。</p>
+            <p>计划审批。Lead 可以给队友发「先交个计划」的请求，队友交计划，Lead 审批通过才准动手，也可以直接驳回。这个设计来自一个真实的观察，让 AI 自由发挥的结果往往是两个 Agent 往两个方向跑，最后谁也不理谁。给协作加一道便宜的闸门，比事后收拾便宜多了。</p>
+            <p>另外还给每个任务配了独立的 git worktree，不同任务不同工作目录，互不踩踏。worktree 的创建和移除我都做了失败保护，因为 git worktree 这个命令在异常状态下的行为相当玄学，移除失败会留下一堆孤儿分支，不处理的话仓库会慢慢烂掉。</p>
+            <p>还有一堆小机制，长期记忆的提取和关键词检索、529 过载时自动降级到备用模型、cron 定时任务、MCP 工具发现。单个都不起眼，叠起来就是「能干活」和「能一直干活」的区别。</p>
+            <p>顺着上面的再聊聊那个 Hooks 里的 Allow? [y/N]。</p>
+            <p>这个确认机制是我被吓出来的一次真实经历。</p>
+            <p>有一回我在测试 bash 工具，让它清理一个临时目录，它非常干脆地生成了一条 rm 命令，参数里的路径我看了一眼，是工作目录本身。它没有恶意，它只是想「清空」，它甚至不知道目录里有什么。</p>
+            <p>我当时手指离 Ctrl+C 就差几毫米。</p>
+            <p>从那天起，bash 执行前必须过一遍 Hooks 的人工确认，危险命令黑名单是底线，人工确认是保险。我知道有人会说这不智能，全自动才酷，但我现在的看法是，Agent 的酷应该花在解决问题上，而不是花在制造惊喜上，尤其是 rm -rf 这种惊喜。</p>
+            <p>写到这，三千七百行的故事讲得差不多了。</p>
+            <p>说说我为什么觉得这件事值得做。</p>
+            <p>这几个月我最大的收获不是那个项目本身，而是一种「祛魅之后的敬畏」。祛魅是指，拆开看，Agent 没有魔法，loop 是循环，工具是函数，记忆是文件，协作是消息传递，每一块都是普通工程。敬畏是指，就是这些普通工程，叠起来之后能稳定跑通一个真实任务，而且它还在以月为单位进化。</p>
+            <p>Claude Code 也好，DeepSeek Harness 也好，我拆开看过它们的机制之后，感觉更像是「把我知道的每个坑，都提前填了一遍」。你踩过的坑会变成你的代码里的一行 if，这个对应关系是我觉得做这件事最浪漫的地方。</p>
+            <p>所以如果你也在观望 Agent 开发，我的建议特别具体，别上来就啃大项目，先花一个晚上，自己写一个 300 行的 loop，四个工具，跑通一次「提问 → 调工具 → 拿结果 → 回答」。</p>
+            <p>就这一个晚上，你对 Agent 的理解会超过 90% 只看过发布会的人。</p>
+            <p>以上，既然看到这里了，如果这篇对你有点用，欢迎点个 star 支持下我的 GitHub，你的 star 是我继续拆解下去的最大动力。</p>
+            <p>我们，下篇再见。</p>
+          </div>
+
+          <div class="lang-en">
+            <p>The model only emits tokens; it is the harness that turns them into a process that actually gets work done. After months of watching agents amaze me — and one forget everything mid-task when its context blew up — I built a coding agent from scratch: a few thousand lines of Python covering tool calling, task boards, multi-agent collaboration, context compaction, and error recovery.</p>
+            <p>The on-ramp is a 352-line, single-file mini version with four tools. It shows that an agent has no magic: its entire state is just a growing message list, and the loop ends when the model stops asking for tools.</p>
+            <p>The main project is then taken apart through three mechanisms. First, the loop itself — a while True with no turn cap, an honest gap the post does not hide. Second, four-layer context compaction (tool-result budget, truncating old messages, model-written summary handoff, and emergency compaction), including the DeepSeek reasoning_content trap where a missing field returns a 400. Third, multi-agent collaboration as a task board, a JSONL mailbox, and plan approval, plus per-task git worktrees.</p>
+            <p>There is also the story of an rm command aimed at the working directory itself, which is what led to the Allow? [y/N] hook before bash execution.</p>
+            <p>The closing advice is concrete: spend one evening writing your own 300-line loop with four tools, and your understanding of agents will exceed that of 90% of people who have only watched keynotes. Full article is in Chinese.</p>
+          </div>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
