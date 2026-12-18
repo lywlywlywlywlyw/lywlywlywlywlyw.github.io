@@ -96,6 +96,61 @@
     .blog-card p {
       margin: 0 0 10px;
     }
+
+    /* Sort controls */
+    .blog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .blog-toolbar__label {
+      color: #7f939c;
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .blog-sort {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .blog-sort button {
+      appearance: none;
+      padding: 6px 12px;
+      border: 1px solid #2d4152;
+      border-radius: 999px;
+      background: transparent;
+      color: #7f939c;
+      cursor: pointer;
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .blog-sort button:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+      color: #00f0ff;
+    }
+    .blog-sort button[aria-pressed="true"] {
+      border-color: rgba(0, 240, 255, 0.65);
+      color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
+    }
+    .blog-list li {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .blog-list li.is-sorting {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .blog-list li {
+        transition: none;
+      }
+    }
   </style>
 </head>
 
@@ -175,9 +230,22 @@
     <section class="section">
       <div class="container section-inner">
         <div class="section-body">
-          <ul class="blog-list">
+          <div class="blog-toolbar">
+            <span class="blog-toolbar__label">
+              <span class="lang-zh">排序</span><span class="lang-en">Sort</span>
+            </span>
+            <div class="blog-sort" role="group" aria-label="文章排序 / Post sorting">
+              <button type="button" data-sort="newest" aria-pressed="true">
+                <span class="lang-zh">最新优先</span><span class="lang-en">Newest</span>
+              </button>
+              <button type="button" data-sort="oldest" aria-pressed="false">
+                <span class="lang-zh">最早优先</span><span class="lang-en">Oldest</span>
+              </button>
+            </div>
+          </div>
+          <ul class="blog-list" id="blog-list">
 
-            <li>
+            <li data-date="2026-12-17">
               <a class="blog-card" href="anaconda-to-uv/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-17</span>
@@ -198,7 +266,7 @@
               </a>
             </li>
 
-            <li>
+            <li data-date="2026-12-18">
               <a class="blog-card" href="built-my-own-claude-code/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-18</span>
@@ -219,7 +287,7 @@
               </a>
             </li>
 
-            <li>
+            <li data-date="">
               <div class="blog-card is-placeholder">
                 <div class="blog-card__top">
                   <span class="blog-card__date">—</span>
@@ -257,5 +325,64 @@
     </div>
   </footer>
 
+  <script>
+    /* Blog list sorting: newest / oldest by data-date. No-JS fallback keeps
+       the default order (newest first, placeholder last). Preference is
+       persisted in localStorage. */
+    (function () {
+      var list = document.getElementById("blog-list");
+      if (!list) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-sort]"));
+      var items = Array.prototype.slice.call(list.children);
+      var STORE_KEY = "blogSort";
+
+      function dateOf(li) {
+        var d = li.getAttribute("data-date") || "";
+        /* Placeholder (no date) always sorts last, in both modes. */
+        return d || "0000-00-00";
+      }
+
+      function applySort(mode, animate) {
+        var sorted = items.slice().sort(function (a, b) {
+          var da = dateOf(a), db = dateOf(b);
+          var aPh = !a.getAttribute("data-date");
+          var bPh = !b.getAttribute("data-date");
+          if (aPh && bPh) return 0;
+          if (aPh) return 1; /* placeholder last in both modes */
+          if (bPh) return -1;
+          var cmp = da < db ? -1 : da > db ? 1 : 0;
+          return mode === "oldest" ? -cmp : cmp;
+        });
+        if (animate) {
+          items.forEach(function (li) { li.classList.add("is-sorting"); });
+          setTimeout(function () {
+            sorted.forEach(function (li) { list.appendChild(li); });
+            /* force reflow so the transition plays */
+            void list.offsetHeight;
+            items.forEach(function (li) { li.classList.remove("is-sorting"); });
+          }, 160);
+        } else {
+          sorted.forEach(function (li) { list.appendChild(li); });
+        }
+        buttons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-sort") === mode ? "true" : "false");
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.getAttribute("data-sort");
+          try { localStorage.setItem(STORE_KEY, mode); } catch (e) { /* private mode */ }
+          applySort(mode, true);
+        });
+      });
+
+      var saved = null;
+      try { saved = localStorage.getItem(STORE_KEY); } catch (e) { /* ignore */ }
+      if (saved === "newest" || saved === "oldest") {
+        applySort(saved, false);
+      }
+    })();
+  </script>
 </body>
 </html>
