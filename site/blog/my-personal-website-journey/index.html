@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我把简历做成了网站，顺便把博客、部署全自动化了 · 刘一苇</title>
+  <meta name="description" content="一个应届生为什么折腾个人网站？从 Jekyll 模板到纯静态、两套风格取舍、赛博朋克主题、博客排序、自动部署，甚至评论区加了又删。这篇把整个过程拆开讲一遍，附我踩过的每一个坑。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/my-personal-website-journey/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我把简历做成了网站，顺便把博客、部署全自动化了 / I Turned My Resume Into a Website — and Automated Everything Else">
+  <meta property="og:description" content="一个应届生为什么折腾个人网站？从 Jekyll 模板到纯静态、两套风格取舍、赛博朋克主题、博客排序、自动部署，甚至评论区加了又删。这篇把整个过程拆开讲一遍，附我踩过的每一个坑。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/my-personal-website-journey/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+</head>
+
+<body class="post-page" data-title-zh="我把简历做成了网站，顺便把博客、部署全自动化了 · 刘一苇" data-title-en="I Turned My Resume Into a Website · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-19
+      </p>
+      <h1>
+        <span class="lang-zh">我把简历做成了网站，顺便把博客、部署全自动化了</span>
+        <span class="lang-en">I Turned My Resume Into a Website — and Automated Everything Else</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">一个应届生为什么折腾个人网站？从 Jekyll 模板到纯静态、两套风格取舍、赛博朋克主题、博客排序、自动部署，甚至评论区加了又删。这篇把整个过程拆开讲一遍，附我踩过的每一个坑。</span>
+        <span class="lang-en">Why a fresh grad obsessed over his personal site? From Jekyll to pure static, two design styles, a cyberpunk theme, blog sorting, auto-deploy, and a comment section that came and went. Every decision, taken apart.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body prose">
+
+          <div class="lang-zh">
+                <p>事情是这样的。</p>
+                <p>上个月我在改简历，改到第五版的时候，我突然盯着那个 PDF 文件发了呆。</p>
+                <p>不是对内容不满意，是对「这个载体」不满意。一个应届生，找实习找工作，递出去的是一张 A4 纸，或者一个 PDF。十年了，没变过。但我每天看的网站、用的工具、写的代码，早就不是那个样子了。</p>
+                <p>我就想，能不能把自己的主页也做成一个「作品」？不是那种花里胡哨的模板站，是真的能体现我审美的、我自己搭的、别人打开就能感受到「这个人有点东西」的东西。</p>
+                <p>然后我就开始了这场折腾。</p>
+                <p>先说起点。我的旧站是 Academic Pages 模板，Jekyll 驱动的，GitHub 上 star 好几万的那种学术主页模板。优点是现成，论文列表、演讲记录、作品集都有；缺点也很明显，重。每次改点东西都要本地跑 Ruby、装依赖、等构建， push 上去还要等 GitHub 编译。</p>
+                <p>我后来算了一下，改一行 CSS 到看见效果，最慢的一次等了四分钟。</p>
+                <p>四分钟。对于我这种改个颜色都要试三遍的人来说，四分钟简直是折磨。</p>
+                <p>所以当我第一次看到 `.nojekyll` 这个文件的时候，眼睛就亮了。它是一个空文件，放在仓库根目录，作用是告诉 GitHub Pages，别用 Jekyll 处理我的文件，直接 serve 静态文件就行。</p>
+                <p>我当时的反应是，这也太爽了吧？</p>
+                <p>我之前一直以为 GitHub Pages 必须配 Jekyll，就像以为 WordPress 必须配 MySQL 一样，是一种思维定势。实际上你根本不需要任何构建步骤，把 HTML、CSS、JS 扔上去就能跑。</p>
+                <p>于是我把旧站的 `_config.yml`、`_layouts/`、`_includes/` 全部留在仓库里当备份，新建了一个 `site/` 目录，纯手写 HTML。</p>
+                <p>workflows 也换了。旧的 `jekyll.yml` 要 Setup Ruby、跑 `bundle exec jekyll build`，新的 `pages.yml` 只有四步，checkout、configure-pages、upload-pages-artifact、deploy-pages。没有 Ruby，没有 Gemfile，没有构建等待。</p>
+                <p>改完 push 上去，Actions 跑了两分钟就绿了。</p>
+                <p>那种感觉怎么形容呢，就像你一直背着一个很重的包走路，突然自己把包卸了下来。</p>
+                <p>轻。</p>
+                <p>太轻了。</p>
+                <p>顺着上面的再聊聊设计。</p>
+                <p>起点定了之后，我开始纠结风格。我做了两套，A 和 B。</p>
+                <p>A 是 Minimal，暖白底、墨绿强调色、顶部导航、大字号姓名、右侧竖幅头像、卡片式项目。干净、克制、技术博客风。</p>
+                <p>B 是 Editorial，暖纸底、赭石色、衬线正文、桌面端固定左侧资料栏、编辑式分栏。更文艺、更像研究者的个人主页。</p>
+                <p>两套我都写完了，CSS 都调好了，截图也拍了。然后我把截图发给了一个朋友，问他，你觉得哪个更像你？</p>
+                <p>他说，A 吧，B 看着像medium博主。</p>
+                <p>我当时就愣住了。</p>
+                <p>不是因为他选 A，是因为他说的太准了。我花了好几天折腾 B，觉得那种纸质感、那种衬线字体、那种左侧固定栏，特别有「学者」的味道。但在我朋友眼里，那就是 Medium 上的博客模板。</p>
+                <p>我突然意识到，我在追求的可能不是「适合我」，而是「看起来不像普通人」。</p>
+                <p>这其实是个挺常见的陷阱。我们做个人项目的时候，很容易滑向「炫技」，想证明自己会这个、会那个，而不是想「这个东西到底适不适合我」。</p>
+                <p>所以我删了 B。</p>
+                <p>不是那种「以后可能还会用」的删法，是真的把 `theme-b.css` 删掉、把页脚的切换按钮删掉、把 JS 里的风格切换逻辑删掉、把 HTML 里的 `data-style` 属性删掉。</p>
+                <p>删完那一刻，我看着空荡荡的 `assets/css/` 目录，心里有点空落落的。但也知道，这是对的。</p>
+                <p>一套风格就够了。贪多嚼不烂。</p>
+                <p>回到网站这块。</p>
+                <p>风格定了之后，我开始做内容。双语是必须的，中英文各一套，用 `data-lang` 属性切换，localStorage 记住选择。这个不难，难的是让两种语言在视觉上不突兀。</p>
+                <p>我后来发现，中文和英文的排版逻辑不一样。中文适合紧凑，英文适合留白。如果两套文字用同样的字号和行高，英文会显得挤，中文会显得松。</p>
+                <p>我的解法是，中英文共用同一套 CSS 变量，但在 `.lang-zh` 和 `.lang-en` 上分别微调 `letter-spacing` 和 `line-height`。中文稍微紧一点，英文稍微松一点。</p>
+                <p>这个小调整花了我大概两个小时，但效果是立竿见影的。以前切英文的时候总觉得哪里不对劲，现在舒服多了。</p>
+                <p>说到这个我想起来一件事，这个细节是我在改第二遍的时候才意识到的。第一遍我偷懒，中英文用了完全一样的样式，结果切英文的时候，那个单词间距看得我难受。= =</p>
+                <p>然后就是博客部分。</p>
+                <p>我本来想加两个功能，时间排序和浏览量统计。时间排序做成了，浏览量统计后来因为 GitHub API 的问题没做成。</p>
+                <p>时间排序很简单，给每个文章卡片加一个 `data-date` 属性，JS 读取后按日期重排 `&lt;li&gt;`。选择存 localStorage，下次打开还是你上次选的顺序。</p>
+                <p>但这里有个坑，我踩了。</p>
+                <p>我一开始写的排序逻辑是，`mode === &quot;oldest&quot; ? -cmp : cmp`。意思是，如果是「最早优先」就反转比较结果，否则正序。</p>
+                <p>听起来没问题对吧？</p>
+                <p>结果我发现，点「最新优先」的时候，顺序没变。点「最早优先」的时候，顺序也没变。</p>
+                <p>我调试了半天，才发现是我把 HTML 默认顺序搞反了。我在 HTML 里把 12-17 的文章放在前面，12-18 的放在后面，这本身就是「最早优先」的顺序。但我的按钮默认高亮的是「最新优先」，所以一上来就是矛盾的。</p>
+                <p>而且我的比较函数也写反了。`newest` 应该是降序（新的在前），我却写成了升序。</p>
+                <p>两个错误叠在一起，导致功能完全失灵。</p>
+                <p>修好之后我盯着那个页面看了很久。不是因为修好了高兴，是因为意识到，这种「看起来很简单」的功能，最容易出问题的地方，恰恰在于「默认状态」和「用户预期」是否一致。</p>
+                <p>你想想看，如果一个用户打开你的博客，看到文章顺序是旧的在前，但按钮高亮的是「最新优先」，他会怎么想？他可能觉得网站坏了，可能觉得自己在做梦，也可能觉得你这个人不太靠谱。</p>
+                <p>所以后来我做任何功能之前，都会先问自己，默认状态是什么？用户第一次打开会看到什么？这个状态和他心里的预期一致吗？</p>
+                <p>这个小教训值回票价。</p>
+                <p>然后就是评论区的事。</p>
+                <p>昨天我接了 Giscus，基于 GitHub Discussions 的评论系统。代码写完了，测试也过了，本地渲染正常，script 注入正确。</p>
+                <p>今天我就把它删了。</p>
+                <p>为什么？</p>
+                <p>因为我意识到一件事。我的博客读者是谁？大概率是开发者、同学、同行。这些人如果有话想说，他们会去 GitHub 上提 issue、开 discussion，而不是在我的博客页面里评论。</p>
+                <p>也就是说，评论区对我这个场景来说是多余的。它增加了复杂度（要维护 Discussions、要处理主题同步、要担心 giscus 服务挂掉），但没有带来对应的价值。</p>
+                <p>而且我想到一个更根本的问题。我做这个网站的初衷是什么？是「展示我做了什么」，不是「和别人讨论我做了什么」。</p>
+                <p>展示和讨论是两回事。前者需要的是清晰、美观、快速加载；后者需要的是互动、社区、长期运营。我想要的大概率是前者。</p>
+                <p>所以删掉评论区不是「放弃了什么功能」，而是「想清楚了自己要什么」。</p>
+                <p>删完那一刻，我看着干净的页面，反而觉得踏实。</p>
+                <p>说说部署。</p>
+                <p>GitHub Actions 的工作流换完之后，每次 push 到 master，两分钟内自动部署。没有本地构建，没有 Ruby 依赖，没有等待。</p>
+                <p>我第一次看到 Actions 变绿的时候，盯着那个绿色的勾看了大概十秒钟。</p>
+                <p>不是因为激动，是因为意识到，从今天起，我维护这个网站的方式变了。以前是「改文件 → 本地构建 → push → 等编译 → 刷新」，现在是「改文件 → push → 等两分钟 → 刷新」。</p>
+                <p>少了三个步骤。</p>
+                <p>这三个步骤看起来不起眼，但它们是我之前每次改网站都会产生的微小阻力。阻力小了，我改网站的频率就高了。频率高了，网站就活了。</p>
+                <p>一个死气沉沉的个人主页和一个活着的个人主页，区别往往就在于维护成本。</p>
+                <p>写到这，整个故事讲得差不多了。</p>
+                <p>说说我为什么觉得这件事值得做。</p>
+                <p>这一个月我最大的收获不是那个网站本身，而是一种「祛魅」的感觉。</p>
+                <p>以前我觉得，个人网站是很「高级」的东西，需要学框架、学构建工具、学部署流程。后来我发现，最核心的东西其实很简单，HTML 结构、CSS 样式、一点点 JS 交互，剩下的都是工程细节。</p>
+                <p>但「简单」不等于「容易」。</p>
+                <p>难的是在两个风格之间做取舍，难的是在加功能和删功能之间做判断，难的是在「炫技」和「实用」之间找平衡。</p>
+                <p>这些东西，书本上不教，教程里不讲，只有你自己做过才知道。</p>
+                <p>所以如果你也在观望做个人网站，我的建议特别具体。别上来就啃框架，先花一个周末，手写一个单页 HTML，放你的名字、简介、几个链接、一张头像。</p>
+                <p>就一个周末。</p>
+                <p>然后你会发现，后续的每一步，都比第一步容易。</p>
+                <p>以上，既然看到这里了，如果这篇对你有点用，欢迎点个 star 支持下我的 GitHub，你的 star 是我继续折腾下去的最大动力。</p>
+                <p>我们，下篇再见。</p>
+            </div>
+
+            <div class="lang-en">
+                <p>Here&#x27;s the thing.</p>
+                <p>Last month I was editing my resume for the fifth time when I suddenly stared at that PDF file and spaced out.</p>
+                <p>Not because I was unhappy with the content, but because I was unhappy with the medium itself. A fresh grad looking for internships and jobs hands over a sheet of A4 paper, or a PDF. Ten years, and it hasn&#x27;t changed. But the websites I browse daily, the tools I use, the code I write — they&#x27;ve long since moved on.</p>
+                <p>So I thought, could I turn my own homepage into a piece of work? Not one of those flashy template sites, but something that truly reflects my aesthetic, that I built myself, that anyone who opens it can immediately feel has some substance.</p>
+                <p>And then I started this journey.</p>
+                <p>Let me start with the beginning. My old site was the Academic Pages template, driven by Jekyll, the kind of academic homepage template with tens of thousands of stars on GitHub. The advantage was that it was ready-made — publications list, talks record, portfolio all there. The disadvantage was obvious too: heavy. Every time I wanted to change something I had to run Ruby locally, install dependencies, wait for the build, and then wait for GitHub to compile after pushing.</p>
+                <p>I calculated later — from changing one line of CSS to seeing the effect, the slowest time was four minutes.</p>
+                <p>Four minutes. For someone like me who tries a color change three times, four minutes is torture.</p>
+                <p>So when I first saw the .nojekyll file, my eyes lit up. It&#x27;s an empty file placed in the repo root, telling GitHub Pages not to process my files with Jekyll, just serve the static files directly.</p>
+                <p>My reaction at the time was, this is too good to be true?</p>
+                <p>I&#x27;d always assumed GitHub Pages required Jekyll, just like assuming WordPress required MySQL — a mental shortcut. In reality you don&#x27;t need any build step at all; just throw your HTML, CSS, and JS up there and it runs.</p>
+                <p>So I kept the old site&#x27;s _config.yml, _layouts/, _includes/ in the repo as backup, created a new site/ directory, and hand-wrote pure HTML.</p>
+                <p>The workflow changed too. The old jekyll.yml needed Setup Ruby and bundle exec jekyll build; the new pages.yml has only four steps — checkout, configure-pages, upload-pages-artifact, deploy-pages. No Ruby, no Gemfile, no build wait.</p>
+                <p>After pushing, Actions went green in two minutes.</p>
+                <p>How do I describe that feeling? It&#x27;s like walking with a heavy bag on your back, and suddenly taking it off yourself.</p>
+                <p>Light.</p>
+                <p>So light.</p>
+                <p>Let&#x27;s talk about design next.</p>
+                <p>Once the foundation was set, I started wrestling with style. I made two versions, A and B.</p>
+                <p>A is Minimal — warm white background, ink-green accent, top navigation, large name font, vertical portrait on the right, card-based projects. Clean, restrained, tech-blog style.</p>
+                <p>B is Editorial — warm paper background, ochre color, serif body text, fixed left sidebar on desktop, editorial column layout. More literary, more like a researcher&#x27;s personal homepage.</p>
+                <p>I finished both, tuned all the CSS, took screenshots. Then I sent them to a friend and asked, which one looks more like you?</p>
+                <p>He said, A. B looks like a Medium blogger.</p>
+                <p>I just froze.</p>
+                <p>Not because he chose A, but because he was too accurate. I&#x27;d spent days tinkering with B, thinking that paper texture, that serif font, that fixed left column had a real scholar&#x27;s flavor. But in my friend&#x27;s eyes, it was just another Medium blog template.</p>
+                <p>It suddenly hit me — maybe I wasn&#x27;t pursuing what suited me, but what made me look different from ordinary people.</p>
+                <p>This is actually a pretty common trap. When we build personal projects, we easily slide into showing off, wanting to prove we know this and that, instead of asking whether the thing actually fits us.</p>
+                <p>So I deleted B.</p>
+                <p>Not the kind of deletion where you might use it later — I really deleted theme-b.css, removed the footer toggle buttons, stripped the style-switching logic from JS, and removed the data-style attributes from HTML.</p>
+                <p>In that moment after deleting, looking at the empty assets/css/ directory, I felt a bit hollow. But I knew it was right.</p>
+                <p>One style is enough. Too many cooks spoil the broth.</p>
+                <p>Back to the website.</p>
+                <p>With style settled, I moved to content. Bilingual was a must — Chinese and English, switched via data-lang attribute, choice remembered in localStorage. That part wasn&#x27;t hard; what was hard was making the two languages not feel jarring visually.</p>
+                <p>I discovered later that Chinese and English have different typographic logic. Chinese suits tight spacing; English suits breathing room. If both use the same font size and line height, English looks cramped and Chinese looks loose.</p>
+                <p>My solution: share the same CSS variables, but fine-tune letter-spacing and line-height separately on .lang-zh and .lang-en. Chinese slightly tighter, English slightly looser.</p>
+                <p>This small adjustment took me about two hours, but the effect was immediate. Previously switching to English always felt off; now it&#x27;s much more comfortable.</p>
+                <p>Speaking of which, I remember one detail I only caught on the second pass. The first time I was lazy and used identical styles for both languages. The result was that word spacing in English made me uncomfortable. = =</p>
+                <p>Then the blog part.</p>
+                <p>I originally wanted to add two features: time sorting and view counting. Time sorting worked out; view counting fell through due to GitHub API issues.</p>
+                <p>Time sorting is simple — add a data-date attribute to each post card, JS reads it and reorders the &lt;li&gt; elements. Choice saved to localStorage so next time you open it, it&#x27;s still the order you last chose.</p>
+                <p>But there was a pit here that I fell into.</p>
+                <p>My initial sorting logic was mode === &quot;oldest&quot; ? -cmp : cmp. Meaning, if oldest-priority, reverse the comparison; otherwise ascending.</p>
+                <p>Sounds fine, right?</p>
+                <p>Turns out clicking Newest didn&#x27;t change the order. Clicking Oldest didn&#x27;t change it either.</p>
+                <p>I debugged for ages before realizing I&#x27;d reversed the HTML default order. I&#x27;d put the 12-17 post first and 12-18 second in HTML — that&#x27;s already oldest-first. But my button defaulted to highlighting Newest, so from the start it was contradictory.</p>
+                <p>And my comparison function was also inverted. newest should be descending (newest first), but I&#x27;d written it as ascending.</p>
+                <p>Two bugs stacked together made the feature completely broken.</p>
+                <p>After fixing it I stared at that page for a long time. Not because I was happy it worked, but because I realized — for features that look simple, the most common failure point is whether the default state matches user expectations.</p>
+                <p>Think about it: if a user opens your blog and sees old posts first but the button highlights Newest, what would they think? They might think the site is broken, that they&#x27;re dreaming, or that you&#x27;re not very reliable.</p>
+                <p>So now before building any feature, I always ask myself: what&#x27;s the default state? What does a first-time visitor see? Does that match their mental model?</p>
+                <p>This little lesson was worth the trouble.</p>
+                <p>Then the comment section.</p>
+                <p>Yesterday I integrated Giscus, a comment system based on GitHub Discussions. Code written, tests passed, local rendering fine, script injection correct.</p>
+                <p>Today I deleted it.</p>
+                <p>Why?</p>
+                <p>Because I realized something. Who reads my blog? Mostly developers, classmates, peers. If these people have something to say, they&#x27;ll open an issue or discussion on GitHub, not comment on my blog page.</p>
+                <p>In other words, the comment section was redundant for my use case. It added complexity (maintaining Discussions, handling theme sync, worrying about giscus service outages) without delivering corresponding value.</p>
+                <p>And I thought of a more fundamental question. What was my original goal for this website? To showcase what I&#x27;ve built, not to discuss what I&#x27;ve built with others.</p>
+                <p>Showcasing and discussing are two different things. The former needs clarity, aesthetics, fast loading; the latter needs interaction, community, long-term operation. What I probably want is the former.</p>
+                <p>So deleting the comment section wasn&#x27;t giving up a feature — it was clarifying what I actually wanted.</p>
+                <p>In that moment after deleting, looking at the clean page, I actually felt relieved.</p>
+                <p>Let&#x27;s talk about deployment.</p>
+                <p>After switching the GitHub Actions workflow, every push to master auto-deploys within two minutes. No local build, no Ruby dependency, no waiting.</p>
+                <p>The first time I saw Actions turn green, I stared at that green checkmark for about ten seconds.</p>
+                <p>Not because I was excited, but because I realized — starting today, the way I maintain this website has changed. Before: edit file, local build, push, wait for compile, refresh. Now: edit file, push, wait two minutes, refresh.</p>
+                <p>Three fewer steps.</p>
+                <p>These three steps seem inconsequential, but they were the tiny friction I encountered every time I touched the site. Less friction means higher editing frequency. Higher frequency means the site stays alive.</p>
+                <p>The difference between a dead personal homepage and a living one often comes down to maintenance cost.</p>
+                <p>Writing this, the story is mostly told.</p>
+                <p>Let me share why I think this was worth doing.</p>
+                <p>My biggest gain this month isn&#x27;t the website itself, but a sense of disenchantment.</p>
+                <p>I used to think personal websites were sophisticated things requiring framework knowledge, build tools, deployment pipelines. Later I found the core is actually simple: HTML structure, CSS styling, a bit of JS interaction. Everything else is engineering detail.</p>
+                <p>But simple doesn&#x27;t mean easy.</p>
+                <p>What&#x27;s hard is making trade-offs between two styles, judging whether to add or remove features, finding balance between showing off and being practical.</p>
+                <p>These things aren&#x27;t taught in books or tutorials. You only know after doing it yourself.</p>
+                <p>So if you&#x27;re also on the fence about building a personal site, my advice is specific. Don&#x27;t start by mastering frameworks. Spend one weekend hand-writing a single-page HTML with your name, bio, a few links, and a photo.</p>
+                <p>Just one weekend.</p>
+                <p>Then you&#x27;ll find every subsequent step easier than the first.</p>
+                <p>That&#x27;s all. If this was useful to you, feel free to star my GitHub — your star is the biggest motivation for me to keep tinkering.</p>
+                <p>See you in the next one.</p>
+            </div>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
