@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#0a0e12">
 
   <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/">
+  <link rel="alternate" type="application/rss+xml" title="博客 RSS" href="../feed.xml">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="博客 · 刘一苇 / Blog · Yiwei Liu">
@@ -112,6 +113,39 @@
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+    .blog-toolbar__controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .blog-filter {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .blog-filter button {
+      appearance: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 0.68rem;
+      transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .blog-filter button:hover {
+      border-color: rgba(255, 0, 255, 0.45);
+      color: #ffb8ff;
+    }
+    .blog-filter button[aria-pressed="true"] {
+      border-color: rgba(255, 0, 255, 0.6);
+      color: #ffb8ff;
+      box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
     }
     .blog-sort {
       display: inline-flex;
@@ -234,18 +268,29 @@
             <span class="blog-toolbar__label">
               <span class="lang-zh">排序</span><span class="lang-en">Sort</span>
             </span>
-            <div class="blog-sort" role="group" aria-label="文章排序 / Post sorting">
-              <button type="button" data-sort="newest" aria-pressed="true">
-                <span class="lang-zh">最新优先</span><span class="lang-en">Newest</span>
-              </button>
-              <button type="button" data-sort="oldest" aria-pressed="false">
-                <span class="lang-zh">最早优先</span><span class="lang-en">Oldest</span>
-              </button>
+            <div class="blog-toolbar__controls">
+              <div class="blog-filter" role="group" aria-label="文章筛选 / Post filtering">
+                <button type="button" data-tag="all" aria-pressed="true">
+                  <span class="lang-zh">全部</span><span class="lang-en">All</span>
+                </button>
+                <button type="button" data-tag="agent" aria-pressed="false">agent</button>
+                <button type="button" data-tag="harness" aria-pressed="false">harness</button>
+                <button type="button" data-tag="tutorial" aria-pressed="false">tutorial</button>
+                <button type="button" data-tag="github-pages" aria-pressed="false">github-pages</button>
+              </div>
+              <div class="blog-sort" role="group" aria-label="文章排序 / Post sorting">
+                <button type="button" data-sort="newest" aria-pressed="true">
+                  <span class="lang-zh">最新优先</span><span class="lang-en">Newest</span>
+                </button>
+                <button type="button" data-sort="oldest" aria-pressed="false">
+                  <span class="lang-zh">最早优先</span><span class="lang-en">Oldest</span>
+                </button>
+              </div>
             </div>
           </div>
           <ul class="blog-list" id="blog-list">
 
-            <li data-date="2026-12-20">
+            <li data-date="2026-12-20" data-tags="agent,harness,loop">
               <a class="blog-card" href="harness-is-a-for-loop/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-20</span>
@@ -266,7 +311,7 @@
               </a>
             </li>
 
-            <li data-date="2026-12-19">
+            <li data-date="2026-12-19" data-tags="github-pages,web-dev,个人项目">
               <a class="blog-card" href="my-personal-website-journey/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-19</span>
@@ -287,7 +332,7 @@
               </a>
             </li>
 
-            <li data-date="2026-12-18">
+            <li data-date="2026-12-18" data-tags="agent,harness,多智能体">
               <a class="blog-card" href="built-my-own-claude-code/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-18</span>
@@ -308,7 +353,7 @@
               </a>
             </li>
 
-            <li data-date="2026-12-17">
+            <li data-date="2026-12-17" data-tags="python,uv,tutorial">
               <a class="blog-card" href="anaconda-to-uv/">
                 <div class="blog-card__top">
                   <span class="blog-card__date">2026-12-17</span>
@@ -329,7 +374,7 @@
               </a>
             </li>
 
-            <li data-date="">
+            <li data-date="" data-tags="">
               <div class="blog-card is-placeholder">
                 <div class="blog-card__top">
                   <span class="blog-card__date">—</span>
@@ -412,9 +457,39 @@
         });
       }
 
+      var tagButtons = Array.prototype.slice.call(document.querySelectorAll("[data-tag]"));
+      var FILTER_KEY = "blogTag";
+      var currentTag = "all";
+      var currentSort = "newest";
+
+      function tagsOf(li) {
+        return (li.getAttribute("data-tags") || "").split(",").filter(Boolean);
+      }
+
+      function applyFilter(tag) {
+        currentTag = tag;
+        items.forEach(function (li) {
+          var isPlaceholder = !li.getAttribute("data-date");
+          var match = tag === "all" || tagsOf(li).indexOf(tag) !== -1;
+          li.hidden = isPlaceholder ? tag !== "all" : !match;
+        });
+        tagButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-tag") === tag ? "true" : "false");
+        });
+      }
+
+      tagButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var tag = btn.getAttribute("data-tag");
+          try { localStorage.setItem(FILTER_KEY, tag); } catch (e) { /* private mode */ }
+          applyFilter(tag);
+        });
+      });
+
       buttons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           var mode = btn.getAttribute("data-sort");
+          currentSort = mode;
           try { localStorage.setItem(STORE_KEY, mode); } catch (e) { /* private mode */ }
           applySort(mode, true);
         });
@@ -423,7 +498,13 @@
       var saved = null;
       try { saved = localStorage.getItem(STORE_KEY); } catch (e) { /* ignore */ }
       if (saved === "newest" || saved === "oldest") {
+        currentSort = saved;
         applySort(saved, false);
+      }
+      var savedTag = "all";
+      try { savedTag = localStorage.getItem(FILTER_KEY) || "all"; } catch (e) { /* ignore */ }
+      if (["all", "agent", "harness", "tutorial", "github-pages"].indexOf(savedTag) !== -1) {
+        applyFilter(savedTag);
       }
     })();
   </script>

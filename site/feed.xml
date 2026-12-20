@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>刘一苇 · 博客</title>
+    <link>https://lywlywlywlywlyw.github.io/blog/</link>
+    <description>刘一苇的技术博客：Agent Harness、Python 工程链与踩坑实录。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>2026-12-20T09:00:00+08:00</lastBuildDate>
+    <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>任何 harness 的核心都是一个 for 循环</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/</guid>
+      <pubDate>2026-12-20T09:00:00+08:00</pubDate>
+      <description>Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。</description>
+    </item>
+    <item>
+      <title>我把简历做成了网站，顺便把博客、部署全自动化了</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/my-personal-website-journey/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/my-personal-website-journey/</guid>
+      <pubDate>2026-12-19T09:00:00+08:00</pubDate>
+      <description>从 Jekyll 模板到纯静态、两套风格取舍、赛博朋克主题、博客排序、自动部署，甚至评论区加了又删。</description>
+    </item>
+    <item>
+      <title>我花几千行代码，亲手造了一个 Claude Code</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/built-my-own-claude-code/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/built-my-own-claude-code/</guid>
+      <pubDate>2026-12-18T09:00:00+08:00</pubDate>
+      <description>动手造 Agent Harness：工具循环、上下文压缩、多智能体协作，全部手写一遍。</description>
+    </item>
+    <item>
+      <title>从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/</guid>
+      <pubDate>2026-12-17T09:00:00+08:00</pubDate>
+      <description>命令对照、深度学习场景 conda+uv 搭配、Windows 踩坑清单，附迁移五步。</description>
+    </item>
+  </channel>
+</rss>

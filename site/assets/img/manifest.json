@@ -13,5 +13,9 @@
       "type": "image/png"
     }
   ],
-  "display": "browser"
+  "display": "browser",
+  "theme_color": "#0a0e12",
+  "background_color": "#0a0e12",
+  "start_url": "/",
+  "description": "刘一苇的个人主页与博客：Agent Harness、Python 工程链与踩坑实录。"
 }

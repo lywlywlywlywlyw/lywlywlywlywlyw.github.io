@@ -94,6 +94,30 @@
       color: inherit;
     }
   </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "从 Anaconda 全面迁移 uv：半年使用心得与踩坑清单",
+  "alternativeHeadline": "From Anaconda to uv: Six Months of Lessons and Pitfalls",
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "命令对照、深度学习场景 conda+uv 搭配、Windows 踩坑清单，附迁移五步。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/anaconda-to-uv/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent, harness, python, github-pages"
+}
+  </script>
 </head>
 
 <body class="post-page" data-title-zh="从 Anaconda 全面迁移 uv · 刘一苇" data-title-en="From Anaconda to uv · Yiwei Liu">
@@ -171,7 +195,7 @@
     <!-- ── Post body ────────────────────────────────────────────────────── -->
     <section class="section">
       <div class="container section-inner">
-        <div class="section-body prose">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
 
           <div class="lang-zh">
             <p>事情是这样的。</p>
@@ -369,6 +393,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
             <p>That&rsquo;s all. Thanks for reading &mdash; see you next time.</p>
           </div>
 
+          </article>
+
           <p class="post-backlinks">
             <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
             ·
@@ -381,6 +407,12 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
   
 
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../built-my-own-claude-code/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">我花几千行代码，亲手造了一个 Claude Code</span><span class="lang-en">I Built My Own Claude Code From Scratch</span></span>
+          </a>
+        </nav>
   </main>
 
   <footer class="site-footer">
