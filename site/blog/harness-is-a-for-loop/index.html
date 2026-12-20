@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任何 harness 的核心都是一个 for 循环 · 刘一苇</title>
+  <meta name="description" content="Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。这篇把这个循环从头到尾拆开，讲讲它怎么长出血肉，以及它失控的时候有多吓人。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="任何 harness 的核心都是一个 for 循环 / Every Harness Is Just a for Loop at Its Core">
+  <meta property="og:description" content="Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。这篇把这个循环从头到尾拆开，讲讲它怎么长出血肉，以及它失控的时候有多吓人。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+</head>
+
+<body class="post-page" data-title-zh="任何 harness 的核心都是一个 for 循环 · 刘一苇" data-title-en="Every Harness Is a for Loop · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-20
+      </p>
+      <h1>
+        <span class="lang-zh">任何 harness 的核心都是一个 for 循环</span>
+        <span class="lang-en">Every Harness Is Just a for Loop at Its Core</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。这篇把这个循环从头到尾拆开，讲讲它怎么长出血肉，以及它失控的时候有多吓人。</span>
+        <span class="lang-en">Claude Code, Codex, easycode — strip them down and they are all the same skeleton: ask the model, get tool_calls, execute, feed the result back, repeat. This post takes that loop apart, how it grows flesh and blood, and how terrifying it gets when it runs away.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body prose">
+
+          <div class="lang-zh">
+                <p>事情是这样的。</p>
+                <p>上周三凌晨，我盯着屏幕上一段跑了十六分钟的代码，眼睛都酸了。</p>
+                <p>它在做一个特别简单的事，读文件，改文件，再读，再改。循环了大概两百多次。我本来只想让它帮我重构一个小模块，结果它卡在同一个地方来回打转，我能清楚地看到终端里一行行滚过去的 token，每一秒都在烧钱。</p>
+                <p>我当时就坐在那，手指悬在 Ctrl+C 上面，犹豫了大概十秒钟。</p>
+                <p>不是舍不得停，是我突然意识到一件事，这个让我又爱又恨的东西，它的核心其实特别简单。简单到有点好笑。</p>
+                <p>就是一个循环。</p>
+                <p>后来我把这个想法跟一个朋友说，我说你知道 Claude Code 吗？他说知道啊，很厉害。我说它内部跑的东西,说到底跟你写的第一个 for 循环没区别。他不信。</p>
+                <p>我理解他为什么不信。因为我们被灌输的认知是，AI Agent 是某种很复杂的东西，里面有大模型、有强化学习、有无数论文和参数。怎么可能是一个 for 循环？</p>
+                <p>但那天晚上我盯着那个失控的循环看了很久，越看越觉得，就是这个。</p>
+                <p>今天这篇，我打算把这个循环从头到尾拆开讲一遍。不吹不黑，就是把我自己写 harness 这几个月看到的东西掏出来。看完你会发现，那些让你惊叹的 Agent，拆开之后，骨架都是一样的。</p>
+                <p>先从一个问题开始。</p>
+                <p>一直有人问我，到底什么是 harness？</p>
+                <p>这个问题其实比我一开始想的难回答。因为你可以说它是「包装大模型的框架」，可以说它是「Agent 的运行时」，但这些说法都对，也都没说到点上。</p>
+                <p>我自己琢磨了很久，后来找到一句我觉得比较准的描述。模型只会吐 token，token 本身什么都不是。是 harness 负责把这些 token 变成一个能干活的进程。它决定模型什么时候停，帮模型调工具，把工具的结果喂回去，在上下文快爆掉的时候想办法压缩，在模型犯蠢的时候把它捞回来。</p>
+                <p>这四件事，就是 harness 的全部。</p>
+                <p>而这四件事，刚好塞进一个循环里。</p>
+                <p>我把这个循环叫做「Agent 循环」。它大概是这样跑的。</p>
+                <p>问模型要下一步，模型回一段话，这段话里可能带着一个工具调用。如果有工具调用，程序就真的去执行,把结果塞回消息列表,然后再问一次模型。如果没有,循环结束,把模型最后那段话返回给用户。</p>
+                <p>就这么点事。</p>
+                <p>我第一次把这套东西跑通的时候，是在一个 352 行的单文件里。那个项目我叫它 mini,只依赖 openai 这一个库,四个工具,读文件、写文件、列文件、跑命令。</p>
+                <p>跑通那一刻我记得特别清楚。</p>
+                <p>我输入了一个问题,让模型看看当前目录有什么文件。它回了我一段话,里面带着一句「我要调 list_files 这个工具」。然后我的程序真的去执行了,把结果塞回去。模型看着这个结果,又回了一段话,说,我看到了 README.md,里面写了什么什么。</p>
+                <p>我盯着屏幕看了大概十几秒。</p>
+                <p>那种感觉很奇妙。明明是我写的代码,但下一步做什么,是模型告诉我的。我写的是一个循环,但它往里面填什么,我不知道。</p>
+                <p>这是我和 Agent 真正意义上的第一次接触。不是读论文,不是看发布会,是我自己写了一个循环,然后看着一个「不是我」的东西在里面做决定。</p>
+                <p>说到这个我想起来一件事。这个循环的「状态」,其实就是一个不断变长的消息列表。你问它一句话,列表里多一条你的提问。模型回你,列表里多一条它的回复。工具执行完,列表里又多一条结果。</p>
+                <p>Agent 没有隐藏状态。没有记忆魔法。它所有的「记忆」,就是这个列表。</p>
+                <p>理解了这一点,你再看那些复杂的 Agent 产品,心态会完全不一样。</p>
+                <p>回到那个循环。</p>
+                <p>四个工具的版本跑通之后,我开始往里面加东西。这是第二个阶段,也是我觉得最有意思的阶段。</p>
+                <p>我发现,每加一个能力,其实都是在那个循环里塞一段逻辑。</p>
+                <p>想让 Agent 能调更多工具？加工具定义和对应的执行函数。想让它别乱来？在工具执行前加一个钩子,弹出来问一句 Allow? [y/N]。想让它在没人理它的时候也干活？加一个定时任务,到点了往消息列表里塞一条提示。想让多个 Agent 一起干？给每个 Agent 一个独立的消息列表,再加一个信箱让它们互相发消息。</p>
+                <p>每加一个功能,循环本身没变。变的是循环前后挂的那些东西。</p>
+                <p>我的主项目 easycode 就是这么长起来的。从 352 行长到 3700 行,从四个工具长到二十六个,从单线程长成多智能体。但那个核心循环,一直都在。</p>
+                <p>区别只在于,它从 for 变成了 while True。</p>
+                <p>对,你没看错。我最终写的不是 for,是 while True,没有轮数上限。</p>
+                <p>这个决定我纠结了很久。因为从工程角度讲,一个没有上限的循环是很危险的。理论上模型可以一直调工具,一直失败,一直重试,token 就这么哗哗地流。</p>
+                <p>而我在文章开头说的那个凌晨，就是这件事真真切切发生了一次。</p>
+                <p>那次我让 agent 跑一个重构任务,它写了个有问题的脚本,跑失败,它改,还是失败,它还改。我在旁边看着终端一行行往下滚,前两次我觉得它在思考,第三次我坐直了,第四次我直接按了 Ctrl+C。</p>
+                <p>那一刻我特别清晰地意识到,模型不会主动认输。</p>
+                <p>它会一直试,试到你心疼钱为止。你作为 harness 的作者,得替它心疼。这是循环最危险的地方,也是最容易被人忽略的地方。因为所有人都在讲 Agent 多聪明,没人在讲 Agent 什么时候会傻。</p>
+                <p>后来我在文档里老老实实把这个缺口记了下来。没有轮数上限,靠「没有 tool_calls 就返回」这个天然出口,加上上下文压缩兜底。理论上够用,实践中有风险。</p>
+                <p>这就是写一个能跑的 harness 和写一个能长期稳定跑的 harness 的区别。</p>
+                <p>顺着上面的再聊聊上下文这块。</p>
+                <p>循环跑得越久,消息列表越长。这是必然的。而模型每次请求都有上下文窗口限制,塞不进去就会报错。</p>
+                <p>这其实是循环最大的敌人。不是模型不够聪明,是它的「工作台」就这么大。</p>
+                <p>我的解法是四层压缩。第一层,工具结果总量超过 200KB 就开始动刀,超长输出直接落盘,只回传一个文件路径。第二层,消息数超过 50 条,把中间过程裁掉。第三层,让模型自己写一份状态摘要,用摘要替代原始历史。第四层,实在兜不住了,模型报 prompt too long,这时候立刻触发一次应急压缩。</p>
+                <p>这四层里最反直觉的是第三层。模型自己写的摘要,有时候比你自己写的还准。因为它知道自己需要什么。你以为你在帮它整理,其实你只是在用人的逻辑去裁剪一个不是人的思维过程。</p>
+                <p>这个发现让我对「上下文管理」这件事有了完全不同的理解。它不是工程细节,它是循环能不能长期活下去的关键。</p>
+                <p>回到主线。</p>
+                <p>写到这里我想说一个可能有点冒犯的判断。</p>
+                <p>我觉得现在大部分讲 Agent 的文章,都讲反了。它们花大量篇幅讲模型多厉害,讲 prompt 怎么写,讲 RAG 怎么优化。但很少有人讲那个循环本身。</p>
+                <p>可你想想看,模型是别人的。Claude 是 Anthropic 的,GPT 是 OpenAI 的,DeepSeek 是深度求索的。你能改的,只有那个循环。</p>
+                <p>你决定它什么时候停,你决定给它看什么,你决定工具失败的时候怎么告诉它,你决定在它开始绕圈的时候怎么打断它。</p>
+                <p>这些 decisions,才是 harness 作者真正能控制的东西。也是 Agent 之间真正拉开差距的地方。</p>
+                <p>模型能力大家都差不多,但同样的模型放在不同的 harness 里,表现可以差很远。这就是工程的价值。</p>
+                <p>说到这个,我想起 mini-harness 那次评测。</p>
+                <p>我们在 SWE-bench Verified 上跑了 401/500,80.2%,Terminal-Bench 2.1 上 309/445,69.44%。数字本身还行,但我更在意的是评测记录里的那些失败。108 次 agent 超时,5 次非零退出,还有一次 API 400 错误,原因是要在一个带 tools 的请求序列里回传 reasoning_content。</p>
+                <p>那个 400 错误花了我挺久才搞明白。模型的思考过程也是历史的一部分,你不带回去,协议就认为你的消息结构缺了一块。</p>
+                <p>这些失败看起来很琐碎,但它们全都是循环层面的问题。不是模型不会做题,是你的循环没把信息完整地递给它。</p>
+                <p>所以我现在看 Agent 的视角变了。我不再问「这个模型有多强」,我会问「它的循环是怎么写的」。</p>
+                <p>这个视角一旦切换,你看所有 Agent 产品都会变得透明。</p>
+                <p>文化升维这块,我想聊点虚的。</p>
+                <p>我发现「复杂系统长出一个简单内核」这件事,在到处都在发生。</p>
+                <p>你去看一个操作系统,核心是一个调度循环。你去看一个游戏引擎,核心是一个帧循环。你去看一个 Web 服务器,核心是一个请求循环。外面长出来的东西再多,文件系统也好,渲染管线也好,路由中间件也好,都是围着那个循环长的。</p>
+                <p>Agent 也是一样。你看到的那些花哨功能,多智能体、记忆系统、工具生态,全是围着一个循环长出来的血肉。</p>
+                <p>这件事让我想起一句话,叫「万变不离其宗」。以前我觉得这是句废话,现在我觉得它特别准确。因为「宗」不是一句抽象的道理,它就是一个你真的能写出来的 for 循环。</p>
+                <p>你把这个循环写明白了,剩下的都是时间问题。</p>
+                <p>写到这里,故事差不多讲完了。</p>
+                <p>说说我为什么想写这篇。</p>
+                <p>不是为了炫技,也不是想证明我懂 Agent。恰恰相反,我是想把这个东西「去神圣化」。</p>
+                <p>因为我知道很多人跟我一开始一样,觉得 Agent 是个特别遥远的东西,得懂很多论文、很多框架、很多基建才能碰。但真相是,它的核心你今天下午就能写出来。</p>
+                <p>三十行代码,一个循环,四个工具,你就能拥有一个自己的 Agent。它可能很笨,可能经常犯蠢,但它是你的。</p>
+                <p>你看着它第一次自己决定调用一个工具的时候,那种感觉,跟我在那个凌晨盯着失控循环的感觉,是一体两面的。既是兴奋,也是敬畏。</p>
+                <p>兴奋的是,你真的造出了一个会做决定的东西。敬畏的是,你从此得为它的每个决定负责。</p>
+                <p>如果你也想试,我的建议特别具体。别上来就啃大项目,先花一个下午,写三十行。一个对话循环,一个工具,一个停止条件。</p>
+                <p>就三十行。</p>
+                <p>然后你会发现,你跟那些 Agent 产品之间的距离,其实只有时间。</p>
+                <p>以上,既然看到这里了,如果这篇对你有点用,欢迎点个 star 支持下我的 GitHub,你的 star 是我继续拆下去的最大动力。</p>
+                <p>我们,下篇再见。</p>
+            </div>
+
+            <div class="lang-en">
+                <p>Here&#x27;s the thing.</p>
+                <p>Last Wednesday, around 3 a.m., I stared at a piece of code that had been running for sixteen minutes. My eyes were sore.</p>
+                <p>It was doing something simple: read a file, edit a file, read again, edit again. It looped over two hundred times. I&#x27;d only asked it to refactor a small module, and instead it got stuck going back and forth in the same place. I could literally watch the tokens scroll by in the terminal, burning money every second.</p>
+                <p>I sat there with my finger hovering over Ctrl+C, hesitating for maybe ten seconds.</p>
+                <p>I wasn&#x27;t reluctant to stop. It was that I suddenly realized something — this thing I both loved and hated, its core is actually dead simple. So simple it&#x27;s almost funny.</p>
+                <p>It&#x27;s a loop.</p>
+                <p>Later I told a friend about this. I said, you know Claude Code? He said yeah, pretty amazing. I said what it runs internally is no different from the first for loop you ever wrote. He didn&#x27;t believe me.</p>
+                <p>I understand why. We&#x27;ve been taught that AI agents are some deeply complex thing — big models, reinforcement learning, countless papers and parameters. How could it be a for loop?</p>
+                <p>But that night, staring at that runaway loop, the more I looked the more convinced I became. It really was just that.</p>
+                <p>This post is me taking that loop apart, start to finish. No hype, just what I&#x27;ve seen in a few months of writing harnesses. When you finish reading, you&#x27;ll find that every impressive agent out there has the same skeleton.</p>
+                <p>Let&#x27;s start with a question.</p>
+                <p>People keep asking me, what exactly is a harness?</p>
+                <p>This question turned out to be harder than I first thought. You can call it a framework that wraps a model, or the runtime of an agent — both are right, and neither really hits the the point.</p>
+                <p>I thought about it for a long time, and landed on a description I think is accurate. A model only emits tokens, and tokens by themselves are nothing. The harness is what turns those tokens into a working process. It decides when the model stops, calls tools for it, feeds results back, compresses when context is about to blow up, and pulls the model back when it does something dumb.</p>
+                <p>Those four things are the whole harness.</p>
+                <p>And all four fit inside a loop.</p>
+                <p>I call it the agent loop. Roughly, it goes like this.</p>
+                <p>Ask the model for the next step; it replies with a message that may contain a tool call. If there is one, the program actually executes it, stuffs the result back into the message list, and asks the model again. If there isn&#x27;t, the loop ends and the model&#x27;s last message is returned to the user.</p>
+                <p>That&#x27;s it. That&#x27;s the whole thing.</p>
+                <p>The first time I got this running was in a 352-line single file. I called the project mini — one dependency, the openai SDK, and four tools: read file, write file, list files, run command.</p>
+                <p>I remember that moment clearly.</p>
+                <p>I typed a question asking the model to list the files in the current directory. It replied with a message containing something like: I need to call the list_files tool. My program really executed it, fed the result back, and the model looked at that result and said, I see README.md, and here&#x27;s what&#x27;s in it.</p>
+                <p>I stared at the screen for maybe fifteen seconds.</p>
+                <p>It was a strange feeling. The code was mine, but what to do next was decided by the model. I&#x27;d written a loop, but what it filled that loop with, I didn&#x27;t know.</p>
+                <p>This was my real first contact with agents. Not reading papers, not watching launch events — I wrote a loop myself and watched a not-me thing make decisions inside it.</p>
+                <p>Speaking of which, the state of this loop is just a message list that keeps growing. You ask a question, a user message is appended. The model replies, a reply is appended. A tool finishes, a result is appended.</p>
+                <p>Agents have no hidden state. No memory magic. All their memory is that list.</p>
+                <p>Once you understand this, every complex agent product out there looks different.</p>
+                <p>Back to the loop.</p>
+                <p>Once the four-tool version worked, I started adding things. This was the second stage, and the one I found most interesting.</p>
+                <p>I found that every added capability is basically a piece of logic stuck into that loop.</p>
+                <p>Want the agent to call more tools? Add tool definitions and their execution functions. Want it to stop acting recklessly? Add a hook before execution that asks Allow? [y/N]. Want it to work when nobody is around? Add a cron job that drops a prompt into the message list on schedule. Want multiple agents working together? Give each its own message list, then add a mailbox so they can message each other.</p>
+                <p>Every new feature leaves the loop itself unchanged. What changes is the stuff hung around it before and after.</p>
+                <p>My main project easycode grew exactly this way. From 352 lines to 3,700, from four tools to twenty-six, from single-threaded to multi-agent. But that core loop stayed.</p>
+                <p>The only difference is it went from a for to a while True.</p>
+                <p>Yep, you read that right. What I eventually wrote wasn&#x27;t a for — it was a while True with no iteration cap.</p>
+                <p>I agonized over that decision. From an engineering standpoint, a loop with no upper bound is dangerous. In theory the model can call a tool forever, fail forever, retry forever, and tokens just pour out.</p>
+                <p>And that Wednesday night I described at the start was exactly that happening for real.</p>
+                <p>That time I asked the agent to run a refactor. It wrote a broken script, ran it, failed, fixed it, failed again, fixed it again. I watched the terminal scroll line by line — the first couple times I thought it was thinking; by the third I sat up straight; by the fourth I hit Ctrl+C.</p>
+                <p>In that moment I understood something very concretely: the model will never quit on its own.</p>
+                <p>It will keep trying until your wallet hurts. As the harness author, you have to feel the pain for it. That&#x27;s the loop&#x27;s most dangerous side, and the easiest to overlook — everyone talks about how smart agents are, nobody talks about when they turn dumb.</p>
+                <p>Afterwards I honestly documented the gap in the docs. No iteration cap; it relies on the natural exit of no tool_calls plus context compaction as a backstop. Theoretically fine; in practice, risky.</p>
+                <p>This is the difference between a harness that runs and a harness that runs stably for a long time.</p>
+                <p>Let&#x27;s talk about context next.</p>
+                <p>The longer the loop runs, the longer the message list gets. That&#x27;s inevitable. And every model request has a context window limit — exceed it and you get an error.</p>
+                <p>This is really the loop&#x27;s biggest enemy. Not that the model isn&#x27;t smart enough — its workbench is only so big.</p>
+                <p>My solution is four layers of compaction. First, once total tool results exceed 200KB, start cutting — oversized output goes to disk and only a file path is passed back. Second, when messages exceed 50, trim the middle. Third, have the model write a state summary and replace raw history with it. Fourth, if all else fails and the model says prompt too long, trigger emergency compaction on the spot.</p>
+                <p>The most counterintuitive of these is the third. A summary the model writes itself is sometimes more accurate than one you write. Because it knows what it needs. You think you&#x27;re organizing things for it; actually you&#x27;re using human logic to crop a thinking process that isn&#x27;t human.</p>
+                <p>This finding gave me a completely different understanding of context management. It isn&#x27;t an engineering detail — it&#x27;s the key to whether the loop can stay alive long term.</p>
+                <p>Back to the main thread.</p>
+                <p>I want to make a judgment here, and it might be a little offensive.</p>
+                <p>I think most articles about agents get it backwards. They spend huge space on how smart the model is, how to write prompts, how to optimize RAG. But few talk about the loop itself.</p>
+                <p>Yet think about it — the model belongs to someone else. Claude is Anthropic&#x27;s, GPT is OpenAI&#x27;s, DeepSeek is DeepSeek&#x27;s. The only thing you can change is the loop.</p>
+                <p>You decide when it stops, what it sees, how tool failures are reported back to it, and how to interrupt it when it starts going in circles.</p>
+                <p>Those decisions are what a harness author actually controls. And they&#x27;re where agents really diverge from one another.</p>
+                <p>Everyone&#x27;s models are roughly comparable, but the same model in different harnesses can perform very differently. That&#x27;s the value of engineering.</p>
+                <p>Speaking of which, I think of that mini-harness evaluation.</p>
+                <p>We got 401/500, 80.2%, on SWE-bench Verified and 309/445, 69.44% on Terminal-Bench 2.1. The numbers are decent, but I care more about the failures in the logs. 108 agent timeouts, 5 non-zero exits, and one API 400 error because reasoning_content must be passed back in a request sequence with tools.</p>
+                <p>That 400 error took me a while to figure out. A model&#x27;s reasoning is part of the history too; leave it out and the protocol thinks your message structure is missing a piece.</p>
+                <p>These failures look trivial, but every one of them is a loop-level problem. Not that the model can&#x27;t solve the problem — your loop failed to hand it the information intact.</p>
+                <p>So my perspective on agents has changed. I no longer ask how strong this model is. I ask how its loop is written.</p>
+                <p>Once you flip that switch, every agent product becomes transparent.</p>
+                <p>Time for something a little abstract.</p>
+                <p>I&#x27;ve noticed this pattern — simple cores growing into complex systems — everywhere.</p>
+                <p>Look at an operating system: its core is a scheduling loop. A game engine: a frame loop. A web server: a request loop. However much grows on the outside — filesystems, rendering pipelines, routing middleware — it all grows around that loop.</p>
+                <p>Agents are the same. All the flashy features — multi-agent, memory systems, tool ecosystems — are flesh grown around one loop.</p>
+                <p>This reminds me of an old saying: a thousand changes, one underlying thing. I used to think that was a cliché; now I think it&#x27;s precise. Because the thing isn&#x27;t some abstract principle — it&#x27;s a for loop you can actually write.</p>
+                <p>Once you write that loop clearly, the rest is just a matter of time.</p>
+                <p>Writing this, the story is mostly told.</p>
+                <p>Let me say why I wanted to write it.</p>
+                <p>Not to show off, and not to prove I understand agents. Quite the opposite — I wanted to de-mystify the thing.</p>
+                <p>Because I know many people are like I was at first: agents feel far away, like you&#x27;d need to understand tons of papers, frameworks, and infrastructure before you can touch one. But the truth is, you can write its core this afternoon.</p>
+                <p>Thirty lines of code, a loop, four tools, and you have your own agent. It might be dumb, it might screw up often — but it&#x27;s yours.</p>
+                <p>The feeling of watching it decide to call a tool for the first time, and the feeling I had that night staring at a runaway loop, are two sides of the same coin. Excitement, and awe.</p>
+                <p>The excitement is that you built something that makes decisions. The awe is that you&#x27;re now responsible for every one of those decisions.</p>
+                <p>If you want to try, my advice is specific. Don&#x27;t start with big projects. Spend one afternoon writing thirty lines. One conversation loop, one tool, one stop condition.</p>
+                <p>Just thirty lines.</p>
+                <p>Then you&#x27;ll find the distance between you and those agent products is only time.</p>
+                <p>That&#x27;s all. If this was useful to you, feel free to star my GitHub — your star is the biggest motivation for me to keep taking things apart.</p>
+                <p>See you in the next one.</p>
+            </div>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
