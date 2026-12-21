@@ -255,7 +255,7 @@
                 <p>这些 decisions,才是 harness 作者真正能控制的东西。也是 Agent 之间真正拉开差距的地方。</p>
                 <p>模型能力大家都差不多,但同样的模型放在不同的 harness 里,表现可以差很远。这就是工程的价值。</p>
                 <p>说到这个,我想起 sling 那次评测。</p>
-                <p>我们在 SWE-bench Verified 上跑了 401/500,80.2%,Terminal-Bench 2.1 上 309/445,69.44%。数字本身还行,但我更在意的是评测记录里的那些失败。108 次 agent 超时,5 次非零退出,还有一次 API 400 错误,原因是要在一个带 tools 的请求序列里回传 reasoning_content。</p>
+                <p>我们之前在公开 benchmark 上跑过一轮评测,分数本身还行,但我更在意的是评测记录里的那些失败。一大堆 agent 超时,几次非零退出,还有一次 API 400 错误,原因是要在一个带 tools 的请求序列里回传 reasoning_content。后来 sling 这个版本把 bench 相关代码删掉了,只留下一个无人值守用的 profile 配置,公开仓库里不再有那些分数。</p>
                 <p>那个 400 错误花了我挺久才搞明白。模型的思考过程也是历史的一部分,你不带回去,协议就认为你的消息结构缺了一块。</p>
                 <p>这些失败看起来很琐碎,但它们全都是循环层面的问题。不是模型不会做题,是你的循环没把信息完整地递给它。</p>
                 <p>所以我现在看 Agent 的视角变了。我不再问「这个模型有多强」,我会问「它的循环是怎么写的」。</p>
@@ -338,7 +338,7 @@
                 <p>Those decisions are what a harness author actually controls. And they&#x27;re where agents really diverge from one another.</p>
                 <p>Everyone&#x27;s models are roughly comparable, but the same model in different harnesses can perform very differently. That&#x27;s the value of engineering.</p>
                 <p>Speaking of which, I think of that sling evaluation.</p>
-                <p>We got 401/500, 80.2%, on SWE-bench Verified and 309/445, 69.44% on Terminal-Bench 2.1. The numbers are decent, but I care more about the failures in the logs. 108 agent timeouts, 5 non-zero exits, and one API 400 error because reasoning_content must be passed back in a request sequence with tools.</p>
+                <p>We ran a round of public benchmark evaluations before. The numbers were decent, but I care more about the failures in the logs — plenty of agent timeouts, a few non-zero exits, and one API 400 error because reasoning_content must be passed back in a request sequence with tools. That benchmark code is gone from sling now; only a small unattended profile remains, and the public repo no longer carries those scores.</p>
                 <p>That 400 error took me a while to figure out. A model&#x27;s reasoning is part of the history too; leave it out and the protocol thinks your message structure is missing a piece.</p>
                 <p>These failures look trivial, but every one of them is a loop-level problem. Not that the model can&#x27;t solve the problem — your loop failed to hand it the information intact.</p>
                 <p>So my perspective on agents has changed. I no longer ask how strong this model is. I ask how its loop is written.</p>

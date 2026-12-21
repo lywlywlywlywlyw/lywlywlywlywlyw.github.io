@@ -482,7 +482,7 @@
             <article class="project-detail" id="project-3">
               <div class="project-detail__head">
                 <span class="project-index">03</span>
-                <span class="project-tags"><span class="tag">SWE-bench</span><span class="tag">Terminal-Bench</span><span class="tag">Docker</span></span>
+                <span class="project-tags"><span class="tag">Python</span><span class="tag">Pydantic</span><span class="tag">TUI</span></span>
               </div>
               <h3>
                 <span class="lang-zh">sling · 小型完整的编码智能体</span>
@@ -490,12 +490,12 @@
               </h3>
               <ul class="bullet-list">
                 <li>
-                  <span class="lang-zh">约 1700 行的可基线化 harness：Pydantic 定义工具（schema/校验/执行一体）、Docker 沙箱（禁网/只读/资源限额）、流式输出、单文件 TUI 与会话记忆</span>
-                  <span class="lang-en">A ~1.7K-line baseline-ready harness: Pydantic-defined tools (schema, validation and execution in one), a hardened Docker sandbox (no network, read-only FS, resource limits), streaming output, a single-file TUI and session memory</span>
+                  <span class="lang-zh">约 1700 行 Python 写成的编码智能体，一个 loop、九个工具，每个子系统一个文件。Pydantic 定义工具（schema/校验/执行一体）、流式输出与指数退避重试、token 级上下文压缩、会话记忆与断点续跑</span>
+                  <span class="lang-en">A coding agent in ~1,700 lines of Python. One loop, nine tools, one file per subsystem. Pydantic-defined tools (schema, validation and execution in one), streaming output with exponential-backoff retries, token-level compaction, session memory and resume</span>
                 </li>
                 <li>
-                  <span class="lang-zh">在 SWE-bench Verified 取得 80.2%（401/500）、Terminal-Bench 2.1 取得 69.44%（309/445），模型 DeepSeek；自报结果，非官方排名</span>
-                  <span class="lang-en">Scored 80.2% on SWE-bench Verified (401/500) and 69.44% on Terminal-Bench 2.1 (309/445) with DeepSeek; self-reported results, not an official rank</span>
+                  <span class="lang-zh">单文件 TUI（支持切换模型），兼容任何 OpenAI 兼容端点，DeepSeek、AMD Radeon Cloud 都可接入；工具调用、文件写入与 shell 沙箱有边界保护与审批机制</span>
+                  <span class="lang-en">A single-file TUI with model switching, works with any OpenAI-compatible endpoint (DeepSeek, AMD Radeon Cloud, etc.); tool calls, writes and shell sandboxing come with boundary guards and approval</span>
                 </li>
               </ul>
               <div class="project-repo-row">
