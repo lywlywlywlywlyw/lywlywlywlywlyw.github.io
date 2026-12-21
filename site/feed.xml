@@ -8,6 +8,13 @@
     <lastBuildDate>2026-12-20T09:00:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>从 Coze 到自研 harness，一个低代码用户的出逃史</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/from-coze-to-harness/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/from-coze-to-harness/</guid>
+      <pubDate>2026-12-21T09:00:00+08:00</pubDate>
+      <description>我曾经是 Coze 和 Dify 的忠实用户，用拖拽节点拼出过整套自动化工作流。后来我花了三千多行代码自己造了个 agent harness。这不是低代码不好，而是我终于搞明白了一件事，它到底适合什么，不适合什么。</description>
+    </item>
+    <item>
       <title>任何 harness 的核心都是一个 for 循环</title>
       <link>https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/</link>
       <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/harness-is-a-for-loop/</guid>
