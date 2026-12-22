@@ -8,6 +8,13 @@
     <lastBuildDate>2026-12-20T09:00:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>我给 AI 的每一步都装了摄像头</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/</guid>
+      <pubDate>2026-12-22T09:00:00+08:00</pubDate>
+      <description>有一次 AI 给我生成了一条 rm 命令，路径是工作目录本身。后来我给 agent 装了五道边界，读、写、环境变量、工具调用、代码执行，每一道都有真实的故事。</description>
+    </item>
+    <item>
       <title>从 Coze 到自研 harness，一个低代码用户的出逃史</title>
       <link>https://lywlywlywlywlyw.github.io/blog/from-coze-to-harness/</link>
       <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/from-coze-to-harness/</guid>

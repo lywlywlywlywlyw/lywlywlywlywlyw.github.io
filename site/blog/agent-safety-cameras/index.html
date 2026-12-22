@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我给 AI 的每一步都装了摄像头 · 刘一苇</title>
+  <meta name="description" content="有一次 AI 给我生成了一条 rm 命令，路径是工作目录本身。我的手指离 Ctrl+C 只差几毫米。后来我给 agent 装了五道边界，读、写、环境变量、工具调用、代码执行，每一道都有真实的故事。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我给 AI 的每一步都装了摄像头 / I Put a Camera on Every Step My AI Takes">
+  <meta property="og:description" content="有一次 AI 给我生成了一条 rm 命令，路径是工作目录本身。我的手指离 Ctrl+C 只差几毫米。后来我给 agent 装了五道边界，读、写、环境变量、工具调用、代码执行，每一道都有真实的故事。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "我给 AI 的每一步都装了摄像头",
+  "alternativeHeadline": "I Put a Camera on Every Step My AI Takes",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/agent-safety-cameras/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent, harness, python, github-pages"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="我给 AI 的每一步都装了摄像头 · 刘一苇" data-title-en="AI Safety Cameras · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-22
+      </p>
+      <h1>
+        <span class="lang-zh">我给 AI 的每一步都装了摄像头</span>
+        <span class="lang-en">I Put a Camera on Every Step My AI Takes</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">有一次 AI 给我生成了一条 rm 命令，路径是工作目录本身。我的手指离 Ctrl+C 只差几毫米。后来我给 agent 装了五道边界，读、写、环境变量、工具调用、代码执行，每一道都有真实的故事。</span>
+        <span class="lang-en">An AI once generated an rm command for me — pointed at my working directory. My finger was millimeters from Ctrl+C. Afterwards I put five boundaries on my agent: reads, writes, environment variables, tool approval and code execution. Each has a real story.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+                <p>事情是这样的。</p>
+                <p>有一次我在测试一个编码 agent，让它帮我清理一个临时目录。</p>
+                <p>它非常干脆地回了我一条命令。rm -rf 后面跟的那个路径，我盯着看了两秒。</p>
+                <p>那是我的工作目录。</p>
+                <p>它没有恶意。它甚至不知道那个目录里有什么。它只是想「清空」，这个指令对它来说是最直接的解法。</p>
+                <p>我当时的感觉怎么说呢，手指悬在回车键上，后背有点发凉。</p>
+                <p>如果我当时手快一点，按下去的是回车而不是 Ctrl+C，我这几年的代码、草稿、没提交的改动，可能就这么没了。</p>
+                <p>那一刻我意识到一件事，我们讨论 Agent 的时候，全在讨论它「能做什么」，很少有人讨论它「不能做什么」。但后者才是你敢不敢真把它接进工作流的前提。</p>
+                <p>今天这篇，我就把我后来加的五道边界一层一层拆开讲。不是什么高深理论，就是被吓出来之后，一道一道加的。</p>
+                <p>先说第一道，读的边界。</p>
+                <p>你可能会觉得，读文件有什么好限制的？</p>
+                <p>我一开始也这么觉得。直到我发现，agent 要理解一个项目，会读大量的配置文件。而配置文件里有什么？API key、token、数据库连接串、SSH 私钥。</p>
+                <p>它读到这些东西之后，会把它放进上下文里。上下文是什么？是下一次请求的输入。输入发给谁？发给模型服务商。</p>
+                <p>我不是说服务商不可信，我是说，这件事本身就不该发生。密钥不应该出现在任何一段对话历史里，不管对面是谁。</p>
+                <p>所以第一道边界是，读操作只能在项目工作区内，`.env`、`*.key`、`.ssh/` 这类路径直接拒绝。agent 问它为什么读不了，得到的回答就是一句明确的拒绝，而不是悄无声息地失败。</p>
+                <p>悄无声息地失败最可怕，因为它会瞎猜。明确的拒绝能让它换一条路。</p>
+                <p>说到读，就不得不提第二道，写的边界。</p>
+                <p>这个更好理解。你让 agent 改代码，它得能写文件。但它能写哪儿？</p>
+                <p>如果它能写任何地方，那它改坏的不是项目，是你的系统。</p>
+                <p>我的做法是，所有写操作限制在一个 `sandbox/` 目录里。agent 想写项目源码？不行。想写系统配置？更不行。它只能在那个隔离出来的小院子里折腾。</p>
+                <p>这个限制一开始让我自己也很不爽，因为 agent 经常跟我说它改不了文件，我得手动把需要的东西复制进 sandbox。麻烦吗？麻烦。但麻烦是对的。安全和方便，往往是对着干的。</p>
+                <p>第三道，环境变量。</p>
+                <p>这个是最容易被忽略的。</p>
+                <p>agent 要跑命令，就要继承当前进程的环境变量。而你的环境变量里可能有什么？`OPENAI_API_KEY`、`GITHUB_TOKEN`、`AWS_SECRET_ACCESS_KEY`。</p>
+                <p>命令一执行，这些变量对子进程就是可见的。如果 agent 跑了一段恶意脚本，或者只是不小心把 `env` 的输出贴到了日志里，这些秘密就漏了。</p>
+                <p>所以第三道边界是，每次 shell 调用前，把环境变量里所有含 KEY、TOKEN、SECRET、PASSWORD、AUTH 的项全部剥掉。不管它在哪一层，只要有这些字样，就不传给子进程。</p>
+                <p>你可能会说，那 agent 要用某个需要 token 的工具怎么办？答案是，那就别让它用。如果一件事必须靠明文密钥才能做，那它就不适合交给一个自动执行的 agent.</p>
+                <p>讲完前三道，稍微总结一下。读、写、环境变量，这三道管的是「信息」，什么能看，什么能改，什么能传出去。</p>
+                <p>接下来两道管的是「动作」，它到底能干什么。</p>
+                <p>第四道，危险工具要审批。</p>
+                <p>文章开头那个 rm 的惊吓，催生的就是这道边界。</p>
+                <p>具体做法特别朴素。每次 agent 说它要跑 bash、要跑沙箱、要起一个子 agent，程序就暂停，弹一行字出来，Allow? [y/N]。</p>
+                <p>就这一行。</p>
+                <p>我知道有人会说，这不智能。真正的 agent 应该全自动，问来问去多烦。</p>
+                <p>我理解这种想法。真的。如果是在一个完全隔离的容器里跑，没人会想加这道确认。但我自己的机器里有我的东西，我不想让一个会犯错的概率模型替我决定删什么。</p>
+                <p>而且我这里有个很私人的观察。加了确认之后，我看到 agent 申请的权限里，大概十次有八九次是合理的。那剩下的一两次呢？就是那种让你后背发凉的 rm.</p>
+                <p>这道边界不是不信任模型，是不信任「万一」。</p>
+                <p>顺着上面的再聊聊最后一道，代码执行。</p>
+                <p>前面四道都是约束，这道是直接给它一个隔离的世界。</p>
+                <p>agent 要跑代码，就在一个一次性的 Docker 容器里跑。禁网，只读文件系统，限制 CPU 和内存。它在里面折腾成什么样，出来就什么都没了。只有指定的 `sandbox/` 目录挂进去，改动能留下来。</p>
+                <p>这个设计最妙的地方在于，它把「信不信得过 agent」这个问题，变成了「信不信得过容器」。容器是确定的，agent 不是。你不需要信任一个不确定的东西，你把它关进一个确定的笼子就行。</p>
+                <p>说到这我想起来一件挺逗的事。我在 Windows 上测试这套东西，发现 run_sandbox 跑不起来，因为 Docker 在 Windows 上要配 WSL2。折腾了一晚上，最后在 Windows 上改用 cmd.exe 跑普通 bash 工具，sandbox 这功能暂时没启用。</p>
+                <p>这件事让我明白，安全机制是有代价的。它不只是几行代码，它意味着更麻烦的环境配置、更慢的反馈循环、更多的手动确认。你如果只图快，这些全都可以不要。</p>
+                <p>但出事一次，你就全要了。</p>
+                <p>写到这我想拔高一下，但不是硬拔。</p>
+                <p>我最近老想起核电站的控制室。</p>
+                <p>不是那种一个总闸的设计，是层层嵌套的。燃料棒有控制棒，控制棒有自动落棒，自动落棒之外还有独立的安全注入系统，再外面还有安全壳。每一层都不指望上一层永远不出错。</p>
+                <p>我以前觉得这是过度设计。后来自己做了 agent 才懂，面对一个会「用最直接的指令达成目标」而不考虑后果的东西，你唯一的办法就是不把任何一层当成最后一道。</p>
+                <p>读、写、环境变量、审批、沙箱，这五道没有哪一道是完美的。读的边界可能漏了符号链接，写的边界可能配错路径，审批会让人手酸，沙箱有配置成本。但叠在一起，它们构成了一个「就算某一层失效，也不会出大事」的系统。</p>
+                <p>这跟人类世界里的很多东西是一个道理。你过马路会左右看，但红绿灯也在，护栏也在，司机也在踩刹车。不是因为哪一个特别靠谱，而是因为每一个都不完美。</p>
+                <p>最后说说我到底想给谁听。</p>
+                <p>如果你现在在用一个编码 agent，觉得它有时候挺吓人的，那这篇文章就是写给你的。你不是一个人紧张，我也紧张，而且我紧张之后做的事，就是给它装摄像头，一道一道地装。</p>
+                <p>我不知道这套边界是不是最优解，我自己也还在摸索，有些地方明显还能更好。但如果你也在做类似的东西，希望这几个真实的坑能帮你少踩几个。</p>
+                <p>说到底，AI 的安全不是一个开关，是一种习惯。你每加一个工具，就问一次，如果它用最极端的方式调用这个工具，最坏会怎样？</p>
+                <p>问完这句，你自然会知道该装哪个摄像头。</p>
+                <p>它不需要看懂你的所有意图，它只需要别在你没看着的时候，按下那个回车。</p>
+                <p>以上，既然看到这里了，如果这篇对你有点用，欢迎点个 star 支持下我的 GitHub，你的 star 是我继续折腾下去的最大动力。</p>
+                <p>我们，下篇再见。</p>
+            </div>
+
+            <div class="lang-en">
+                <p>Here&#x27;s the thing.</p>
+                <p>Once I was testing a coding agent, asking it to clean up a temp directory for me.</p>
+                <p>It replied with one command, nice and clean. I stared at the path after rm -rf for two seconds.</p>
+                <p>That was my working directory.</p>
+                <p>It had no malice. It didn&#x27;t even know what was in that directory. It just wanted to clear things out, and that command was the most direct solution it knew.</p>
+                <p>How do I describe the feeling? My finger was hovering over Enter, and my back was a little cold.</p>
+                <p>If I&#x27;d been a fraction faster and hit Enter instead of Ctrl+C, years of code, drafts and uncommitted changes could have been gone.</p>
+                <p>That moment I realized something. When we talk about agents, we talk about what they can do. We rarely talk about what they can&#x27;t. And the latter is exactly what decides whether you dare plug one into your real workflow.</p>
+                <p>This post is me taking the five boundaries I eventually added apart, layer by layer. Nothing theoretical — each one was born out of being scared.</p>
+                <p>Let&#x27;s start with the first one. The read boundary.</p>
+                <p>You might think, what&#x27;s dangerous about reading a file?</p>
+                <p>I used to think so too. Until I noticed how much config an agent reads just to understand a project. And what&#x27;s in config files? API keys, tokens, database connection strings, SSH private keys.</p>
+                <p>Once it reads those things, they go into the context. And what is context? The input to the next request. Input to whom? The model provider.</p>
+                <p>I&#x27;m not saying the provider can&#x27;t be trusted. I&#x27;m saying this shouldn&#x27;t happen in the first place. Secrets shouldn&#x27;t appear in any conversation history, no matter who&#x27;s on the other end.</p>
+                <p>So the first boundary is: reads stay inside the project workspace. Paths like .env, *.key, .ssh/ get refused outright. When the agent asks why it can&#x27;t read something, it gets an explicit refusal, not a silent fail.</p>
+                <p>A silent fail is the scary one, because it makes the agent guess. An explicit refusal lets it try another path.</p>
+                <p>Speaking of reads, that brings us to the second boundary. Writes.</p>
+                <p>That one&#x27;s easier to understand. You ask an agent to change code, it needs to write files. But where exactly?</p>
+                <p>If it can write anywhere, what it breaks isn&#x27;t the project — it&#x27;s your system.</p>
+                <p>My approach: all writes are confined to a sandbox/ directory. The agent wants to edit project source? No. system config? Even more no. It can only mess around in that little fenced yard.</p>
+                <p>This restriction annoyed me at first, too, because the agent kept telling me it couldn&#x27;t edit files and I had to manually copy things into sandbox. Annoying? Yes. And that&#x27;s right — safety and convenience usually pull against each other.</p>
+                <p>The third boundary is environment variables.</p>
+                <p>This is the one people miss most easily.</p>
+                <p>For an agent to run commands, it inherits the current process&#x27;s environment variables. And what might be in there? OPENAI_API_KEY, GITHUB_TOKEN, AWS_SECRET_ACCESS_KEY.</p>
+                <p>When a command runs, those variables are visible to the child process. If the agent runs a malicious script, or just accidentally dumps env output into a log, those secrets leak.</p>
+                <p>So the third boundary is: before every shell call, strip every env entry whose name contains KEY, TOKEN, SECRET, PASSWORD or AUTH. Whatever layer it&#x27;s on, if it has one of those strings, it doesn&#x27;t reach the child process.</p>
+                <p>You might ask, what if the agent needs a tool that requires a token? Then don&#x27;t let it use that tool. If something can only be done with a plaintext secret, it doesn&#x27;t belong with an agent that runs on its own.</p>
+                <p>So far we&#x27;ve covered the first three. Quick recap. Reads, writes, environment variables — those three govern information. What can be seen, what can be changed, what can leave.</p>
+                <p>The next two govern actions — what it actually gets to do.</p>
+                <p>The fourth boundary. Dangerous tools require approval.</p>
+                <p>That rm scare at the start of this post is what created it.</p>
+                <p>The implementation is dead simple. Every time the agent says it wants to run bash, run the sandbox, or spawn a subagent, the program pauses and prints one line: Allow? [y/N].</p>
+                <p>Just that one line.</p>
+                <p>I know some people will say that&#x27;s not smart. A real agent should be fully automatic — why all the asking?</p>
+                <p>I get it. Really. In a fully isolated container nobody would want this confirmation. But my machine has my stuff on it, and I don&#x27;t want a probabilistic model deciding what gets deleted for me.</p>
+                <p>And here&#x27;s a personal observation. After adding the confirmation, I noticed that roughly eight or nine out of ten permission requests the agent made were reasonable. What about the other one or two? Those were the rm moments that make your back cold.</p>
+                <p>This boundary isn&#x27;t about not trusting the model. It&#x27;s about not trusting the what if.</p>
+                <p>Following the thread, let&#x27;s talk about the last boundary. Code execution.</p>
+                <p>The first four are constraints. This one gives it an entire separate world.</p>
+                <p>When the agent needs to run code, it runs in a disposable Docker container. No network, read-only filesystem, capped CPU and memory. Whatever it does in there, nothing comes out when it&#x27;s gone. Only a designated sandbox/ dir is mounted so changes there persist.</p>
+                <p>The nicest thing about this design is that it turns do I trust the agent into do I trust the container. The container is deterministic. The agent isn&#x27;t. You don&#x27;t need to trust something uncertain — you put it in a certain cage.</p>
+                <p>Speaking of which, a funny thing happened. I was testing this on Windows and found run_sandbox wouldn&#x27;t work, because Docker on Windows needs WSL2. After a whole night of fighting it, I ended up using cmd.exe for plain bash tools on Windows and leaving sandbox disabled for now.</p>
+                <p>That taught me that safety has a cost. It isn&#x27;t just a few lines of code — it means more annoying environment setup, slower feedback loops, more manual confirmations. If all you want is speed, you can drop all of it.</p>
+                <p>But get burned once, and you&#x27;ll want all of it back.</p>
+                <p>Writing this, I want to zoom out a bit — but not in a forced way.</p>
+                <p>Writing this, I keep thinking of a nuclear plant control room.</p>
+                <p>Not one master switch — layer upon nested layer. Control rods for the fuel, automatic scram for the rods, independent safety injection beyond that, and a containment shell outside everything. No layer assumes the one before it will never fail.</p>
+                <p>I used to think that was over-engineering. After building an agent myself I finally get it. When you&#x27;re dealing with something that will use the most direct command to reach a goal without considering consequences, the only option is to never treat any single layer as the last one.</p>
+                <p>Read, write, environment variables, approval, sandbox. None of these five is perfect. The read boundary could miss a symlink, the write boundary could be misconfigured, approvals get tedious, sandboxes cost setup time. But stacked together they form a system where even if one layer fails, nothing catastrophic happens.</p>
+                <p>It&#x27;s the same with a lot of things in the human world. You look both ways crossing the street, but there&#x27;s also a traffic light, a guardrail, and a driver hitting the brakes. Not because any one of them is reliable — because none of them is.</p>
+                <p>Last, who am I writing this for.</p>
+                <p>If you&#x27;re using a coding agent and it sometimes scares you, this post is for you. You&#x27;re not the only one who&#x27;s nervous. I was nervous too — and what I did after getting scared was install cameras, one boundary at a time.</p>
+                <p>I don&#x27;t know if this set of boundaries is the optimal answer; I&#x27;m still figuring it out, and some parts are obviously improvable. But if you&#x27;re building something similar, I hope these real pits save you a few.</p>
+                <p>At the end of the day, AI safety is not a switch, it&#x27;s a habit. Every time you add a tool, ask: if it called this tool in the most extreme way possible, what&#x27;s the worst that happens?</p>
+                <p>Ask that, and you&#x27;ll naturally know which camera to install.</p>
+                <p>It doesn&#x27;t need to understand all your intentions. It just needs to not press that Enter while you&#x27;re not looking.</p>
+                <p>That&#x27;s all. If this was useful to you, feel free to star my GitHub — your star is the biggest motivation for me to keep taking things apart.</p>
+                <p>See you in the next one.</p>
+            </div>
+
+          </article>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  
+
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../from-coze-to-harness/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">从 Coze 到自研 harness，一个低代码用户的出逃史</span><span class="lang-en">From Coze to a Self-Built Harness, a Low-Code User's Escape</span></span>
+          </a>
+          <span class="post-nav__spacer"></span>
+
+        </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
