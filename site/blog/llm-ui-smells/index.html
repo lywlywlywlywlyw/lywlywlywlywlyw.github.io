@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教 AI 去掉 AI 味的那份文档，自己就一身 AI 味 · 刘一苇</title>
+  <meta name="description" content="最近有份教 AI 别生成"一眼假"界面的文档在 HN 上火了。我读完的第一反应是，这文档自己不就一身 AI 味吗。但骂完之后我把它啃完了，发现里面有一条原则比所有清单都值钱。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/llm-ui-smells/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="教 AI 去掉 AI 味的那份文档，自己就一身 AI 味 / The Doc That Teaches AI to Drop AI Flavor Is Drenched in It">
+  <meta property="og:description" content="最近有份教 AI 别生成"一眼假"界面的文档在 HN 上火了。我读完的第一反应是，这文档自己不就一身 AI 味吗。但骂完之后我把它啃完了，发现里面有一条原则比所有清单都值钱。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/llm-ui-smells/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "教 AI 去掉 AI 味的那份文档，自己就一身 AI 味",
+  "alternativeHeadline": "The Doc That Teaches AI to Drop AI Flavor Is Drenched in It",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "Claude Code、Codex、easycode，拆到最后全是同一个骨架——问模型、拿 tool_calls、执行、把结果塞回去、再来一轮。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/llm-ui-smells/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/llm-ui-smells/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent, harness, python, github-pages"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="教 AI 去掉 AI 味的那份文档，自己就一身 AI 味 · 刘一苇" data-title-en="The Doc Full of AI Flavor · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../../#projects">
+          <span class="lang-zh">项目</span>
+          <span class="lang-en">Projects</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-23
+      </p>
+      <h1>
+        <span class="lang-zh">教 AI 去掉 AI 味的那份文档，自己就一身 AI 味</span>
+        <span class="lang-en">The Doc That Teaches AI to Drop AI Flavor Is Drenched in It</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">最近有份教 AI 别生成"一眼假"界面的文档在 HN 上火了。我读完的第一反应是，这文档自己不就一身 AI 味吗。但骂完之后我把它啃完了，发现里面有一条原则比所有清单都值钱。</span>
+        <span class="lang-en">A doc teaching AI to stop generating obviously-AI interfaces blew up on HN. My first reaction: isn't this doc itself reeking of AI flavor? But after laughing I read it through, and found one principle worth more than every checklist inside.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+                <p>事情是这样的。</p>
+                <p>最近 Hacker News 上有人转了一份 Gist，标题叫 LLM UI Smells，教 AI 怎么别生成那种一眼就能看出是 AI 做的界面。</p>
+                <p>我点开第一眼的反应是，挺全的。</p>
+                <p>第二眼我就反应过来了不对。</p>
+                <p>这文档自己有八个小标题，每个小标题下面分三块，What is it，Why it happens，The Fix，全是加粗，中间还夹了一张七行的对照表格，最后还有一句引用块总结。</p>
+                <p>这不就是它自己教人别做的那些事吗。</p>
+                <p>我当时就笑出来了。一份教你去掉 AI 味的文档，自己浑身上下都是 AI 味。你说这找谁说理去。</p>
+                <p>不过笑归笑，我把这份文档从头到尾啃完了。因为它列的那些东西，我做的个人主页里，真的差点全中过。</p>
+                <p>先说它是谁写的。作者叫 birep，一个前端工程师。这份 Gist 现在一千八百多个 star，他在开头写了一句特别诚实的话，这玩意儿是给 agent 吃的功能性文本，不是给人看的博客，别指望它行文优美。</p>
+                <p>你看，作者自己都知道这事有多荒诞。他写了一份结构工整、分节清晰、处处加粗的文档，去教 AI 别做结构工整、分节清晰、处处加粗的界面。</p>
+                <p>这就是 AI 时代一个特别微妙的处境。我们所有的&quot;反套路&quot;，最后都会被套路收编。</p>
+                <p>但抛开这层讽刺，它列的八种味道，每一种我都得认。我一条条说，你自己对照看看你的项目里有没有。</p>
+                <p>第一种，等宽字体的小标题。</p>
+                <p>就是那种在每个卡片或者标题上方，用小字号、大写字母、拉开字间距的等宽字体写一行标签，比如「01 — 功能而非形式 // 激活」。</p>
+                <p>我懂它为什么要这么做。模型想让一个普通的容器看起来「很技术」「很未来」，于是加了这么个装饰。但这东西不传递任何信息，纯属摆烂式炫技。</p>
+                <p>我自己做主页的时候，hero 区下面有一行小字，写着 AGENT · HARNESS · CV。</p>
+                <p>我当时是想让它看起来像个技术博客的副标题。现在回头看，这玩意儿其实就是这份 Gist 里说的第一种味道，等宽字体的装饰性 eyebrow。</p>
+                <p>我后来把它留着了。因为我发现它在我这个语境下确实传递了信息，我的三个关键词。但它离「纯装饰」只有一线之隔，我随时可能删掉它。</p>
+                <p>这就是我想说的第一个点，这些味道不是非黑即白的，它们是「你有没有动机」。这个我们后面说。</p>
+                <p>第二种，上下文泄漏。</p>
+                <p>这个是八种里我觉得最致命的。</p>
+                <p>意思是，界面在跟用户解释它自己的后端、架构、或者你当初给它的 prompt。</p>
+                <p>比如某个文件处理工具，在页面上写「所有文件都在你的浏览器本地处理，保护隐私」。问题是，用户根本不关心你怎么处理的，他只想传文件。再比如某个界面直接写「Built with Hugo，用 Neovim 写的」。</p>
+                <p>模型分不清「你给它的指令」和「用户需要读的东西」。你跟它说「这个要在浏览器端跑」，它就把这句话变成界面上一行大字。</p>
+                <p>我差点也犯过这个错。我首页 footer 里有一行字，「纯 HTML / 原生 CSS 构建」。</p>
+                <p>这行字就是在跟用户汇报我的技术栈。用户看我的主页，关心的是我这个人、我的项目、我的联系方式，关心我用没用 Jekyll 吗？不关心。</p>
+                <p>我当时留着它，是因为我自己觉得这是个卖点。但这恰恰是这份 Gist 说的，RLHF 让模型觉得「看起来努力」比「有用」更得分。我自己不也掉进去了吗。</p>
+                <p>第三种，闪烁的徽章和假遥测。</p>
+                <p>就是那种旁边带个 pulsing 绿点或者蓝点的「ACTIVE」「VERIFIED」「LIVE」徽章。</p>
+                <p>Gist 里举的例子我看完直点头。一个学生档案页，挂着「ACTIVE」徽章，而这学生只要登录了就一直 active，那这个徽章个屁用没有。</p>
+                <p>徽章应该只用于「异常状态」，比如「连接断开」「同步中，还剩 3 项」。如果一个状态是常态、是永恒的，就别显示徽章。</p>
+                <p>这个坑我也踩过。我博客列表页有「最新优先 / 最早优先」两个按钮，默认那个我给了个高亮边框。当时觉得是「让用户知道当前排序」，现在想想，这其实就是给一个恒定状态加了个不必要的视觉强调。</p>
+                <p>第四种，紫色极光 monoculture。</p>
+                <p>这个太有名了。就是那个无脑的 #6366f1 靛蓝紫按钮，135 度对角渐变，背景里来几团模糊的极光光斑。</p>
+                <p>Gist 说这是所有模板库里出现频率最高的配色，没有之一。</p>
+                <p>我做主页的时候特意避开了它。我选的是霓虹青加洋红，深黑底。原因很简单，紫渐变是「AI 默认审美」，我想让我的页面看起来不像 AI 做的。</p>
+                <p>但你猜怎么着，我现在这套深黑底加霓虹青加洋红加网格线，在 2026 年的「赛博朋克风个人主页」这个品类里，也快变成另一种 monoculture 了。</p>
+                <p>这就是第四种味道最深的一层，你以为你在反套路，其实你只是在套路另一个平面上打转。</p>
+                <p>第五种，指甲盖卡片和卡片套娃。</p>
+                <p>就是卡片顶部有个彩色小凸起，或者一个网格塞满了一模一样的圆角边框卡片，卡片里套卡片，卡片里再套卡片。</p>
+                <p>模型搞不定留白和视觉层次，就不会用字号大小和间距来区分内容，只好把所有东西都塞进一个 border 加 rounded 加 shadow 的容器里。</p>
+                <p>这条我是真中招了。我首页的项目区，六张卡片，全是 1px 边框加圆角加 hover 上浮。当时觉得整整齐齐挺好看。</p>
+                <p>现在用 Gist 的标准看，这就是典型的「不会用排版，只会用容器」。</p>
+                <p>我后来给 sling 那张旗舰卡做了通栏大卡，就是想打破这种「六宫格平等」的单调。但这算不算另一种卡片套娃，我也说不好。</p>
+                <p>第六种，emoji 和图标过度装饰。</p>
+                <p>每个标题前面都带个 emoji，「🚀 快速性能」「✨ 智能工作流」「💡 小贴士」。</p>
+                <p>模型把 emoji 当成零依赖的图标替代品。但界面控制项和标题里塞 emoji，就是视觉噪音。</p>
+                <p>这条我主页里没有，我全程没用过一个 emoji。倒不是我当时就想到这份 Gist，是我本来就不喜欢在 UI 里用 emoji，觉得不正式。</p>
+                <p>你看，有时候你避开了某个坑，不是因为你懂，是因为你本来就不喜欢。这算运气。</p>
+                <p>第七种，表演性营销文案。</p>
+                <p>这个是我觉得最好笑的一种，也是最能暴露「这界面是 AI 写的」的一种。</p>
+                <p>每个页面都像不自信的创业公司 landing page。满屏的动词，Elevate、Supercharge、Unleash、Streamline、Empower、Unlock。各种空话公式，「它不只是仪表盘，它是你的指挥中心」。登录页配七句标语。</p>
+                <p>Gist 给的修法特别干脆，把坏例子换成好例子。</p>
+                <p>坏的是「用下一代问题追踪，为你的团队提速」。好的是「指派 bug，追踪进度，发布更新」。</p>
+                <p>坏的是「欢迎回来 Alex！✨ 准备好释放今天的潜能了吗？」好的是「项目」或者「待办任务」。</p>
+                <p>我自己写主页的时候，文案上确实努力避免了这种腔调。我没写过「释放潜能」这种话。但我不敢说我完全干净，因为「一个应届生为什么折腾个人网站」这种自我叙述，本身就有点表演性，只是我没用创业公司的词而已。</p>
+                <p>第八种，最有意思的一种，叫做「有品味的 AI」陷阱。</p>
+                <p>这个是我最想聊的。</p>
+                <p>前面七种是「AI 默认会犯的错」。第八种是，当 AI 试图避开那些错的时候，会过度纠正到一个新的、同样可预测的「独立开发者审美」。</p>
+                <p>具体长这样，背景用暖米色或者奶油纸色 #FBF9F5，字体用高对比度的编辑式衬线体配 JetBrains Mono，强调色用赤陶色、黏土色或者鼠尾草绿，技术标题上加装饰性的双斜杠。</p>
+                <p>Gist 说，反套路的反套路，自己又成了统计平均值。</p>
+                <p>我看到这条的时候，后背有点发凉。</p>
+                <p>因为我不只是有点共鸣，我是被当场命中。</p>
+                <p>我做个人主页第一版的时候，选的就是暖白底、墨绿强调色、系统无衬线字体。我当时心里想的是，干净、克制、技术博客风，跟那些紫渐变划清界限。</p>
+                <p>后来我把它改成了赛博朋克。为什么改？因为我发现「暖白底加克制配色加个人主页」这个东西，在 2026 年也快烂大街了。它从「有品味」变成了另一种「统计平均」。</p>
+                <p>所以我才跳到深黑霓虹这一头。</p>
+                <p>但你以为深黑霓虹就是安全区了吗？不是。它正在变成赛博朋克品类的新默认值。</p>
+                <p>这就是第八种味道真正吓人的地方，它告诉你，「避开 AI 味」这件事本身没有一个固定的终点。你每避开一个，就有一个新的平均值在前方等你。</p>
+                <p>那怎么办？</p>
+                <p>写到这，我把这份 Gist 最值钱的一条翻出来了，就在它开头第一部分。</p>
+                <p>它引用了一个电影拍摄的规则。一个摄影师说，电影里最糟的就是一个没有动机的运镜。你镜头横移，那最好是在跟随某个正在移动的东西，而且那个东西得对故事有意义。不然就是「看我，我会当导演」的废话。一个不传达眩晕感的 dolly zoom，只是导演在炫技。</p>
+                <p>然后它把这条规则搬到 UI 上。</p>
+                <p>在 UI 里，任何视觉花活和布局，存在的唯一目的应该是，帮用户定位、传达状态、降低认知摩擦。</p>
+                <p>判断标准就一句话，这个元素有没有帮用户理解这个工具是干嘛的、我在哪、我下一步该点什么？</p>
+                <p>如果没有，它就是视觉噪音，删掉。</p>
+                <p>这份 Gist 最后那条总结规则，我直接抄下来了。</p>
+                <p>如果一个设计选择存在的唯一理由，是宣告「我会做这个」，那就删了它。</p>
+                <p>你发现没有，这条原则比前面八种味道加起来都重要。</p>
+                <p>因为八种味道是会过时的。今天是紫渐变，明天可能是暖米色，后天可能是深黑霓虹。你背下八种味道的清单，过两年清单本身就成了新的味道。</p>
+                <p>但「动机化」这条原则不会过时。</p>
+                <p>它不是一个具体的检查项，它是一个思维习惯。你每加一个东西之前问一句，我为什么要加这个？如果答案是「因为它看起来现代」「因为别的网站都有」「因为这样显得我努力」，那就删。</p>
+                <p>如果答案是「因为它在帮用户理解状态」或者「因为它引导了注意力」，那就留。</p>
+                <p>回到我自己那个主页。</p>
+                <p>我现在看着那一堆霓虹青、那些发光边框、那个网格背景，我心里其实是有答案的。深黑底和霓虹是为了区分我和那些暖白底的博客，这是动机。旗舰卡做成通栏是因为 sling 是我最想展示的项目，这是动机。hover 上浮是因为它给了「这是可点的」这个反馈，这是动机。</p>
+                <p>但那个 AGENT · HARNESS · CV 的小字，说实话，我到现在也没完全想清楚它的动机是什么。</p>
+                <p>它可能就是个没动机的运镜。</p>
+                <p>我不知道大家有没有这种感觉，就是我们现在做东西，太容易「为了显得专业而做某事」，而不是「因为需要而做某事」。AI 把这件事放大了，因为它学习的所有样本里，「显得专业」和「真的有用」是混在一起的。</p>
+                <p>所以这份 Gist 真正的价值，不是那八条清单。</p>
+                <p>是它教会你，在每一处你想说「看我会做这个」的地方，停下来问一句，用户需要这个吗？</p>
+                <p>这个问题，不只对界面有用。</p>
+                <p>对我写博客也有用。我每次想加一个小标题、加一个加粗、堆一排「第一第二第三」的时候，我都得问一句，这是为了帮读者理解，还是为了让我看起来在认真写？</p>
+                <p>那份 Gist 的作者 birep 大概没想到，他写的那份一身 AI 味的文档，最后教会大家怎么去掉 AI 味。</p>
+                <p>这大概就是 AI 时代最幽默的地方。你想要的东西，往往藏在你最想删掉的东西里。</p>
+                <p>以上，既然看到这里了，如果这篇对你有点用，欢迎点个 star 支持下我的 GitHub，你的 star 是我继续折腾下去的最大动力。</p>
+                <p>我们，下篇再见。</p>
+            </div>
+
+            <div class="lang-en">
+                <p>Here&#x27;s the thing.</p>
+                <p>Recently someone shared a Gist on Hacker News, titled LLM UI Smells, teaching AI how to stop generating interfaces that look obviously AI-made.</p>
+                <p>My first reaction when I opened it was, pretty comprehensive.</p>
+                <p>My second reaction was wait, this isn&#x27;t right.</p>
+                <p>This document has eight subheadings, each split into three blocks, What is it, Why it happens, The Fix, all bolded, with a seven-row comparison table in the middle, and a quote block for the summary at the end.</p>
+                <p>Isn&#x27;t this exactly what it&#x27;s telling people not to do?</p>
+                <p>I laughed out loud. A document teaching you to remove AI flavor is itself reeking of AI flavor. Who do you even complain to about that.</p>
+                <p>But laughing aside, I read the whole thing start to finish. Because the things it listed, my personal homepage had nearly hit every single one.</p>
+                <p>Let me start with who wrote it. The author is birep, a frontend engineer. This Gist now has over eighteen hundred stars. He opens with an unusually honest line, this is functional text meant to be fed to agents, not a blog post for humans, don&#x27;t expect beautiful prose.</p>
+                <p>See, the author himself knows how absurd this is. He wrote a document that&#x27;s structurally tidy, clearly sectioned, bolded everywhere, to teach AI not to make interfaces that are structurally tidy, clearly sectioned, bolded everywhere.</p>
+                <p>This is a particularly subtle predicament of the AI era. All our anti-formulas eventually get absorbed into formulas.</p>
+                <p>But setting that irony aside, the eight flavors it lists, I have to own every one. Let me go through them one by one, and you check your own projects against them.</p>
+                <p>First flavor. Monospace eyebrows.</p>
+                <p>You know the type. A small label above every card or heading, in monospace, uppercase, letter-spaced, something like &quot;01 — FUNCTION NOT FORM // ACTIVE&quot;.</p>
+                <p>I get why the model does it. It wants a plain container to look technical, futuristic, so it adds decoration. But it conveys no information, it&#x27;s pure cargo-cult showing off.</p>
+                <p>When I was building my own homepage, I had a small line under the hero section that read AGENT · HARNESS · CV.</p>
+                <p>At the time I wanted it to look like a tech blog&#x27;s subtitle. Looking back now, this thing is exactly the first flavor the Gist describes, a decorative monospace eyebrow.</p>
+                <p>I kept it later. Because in my context it does convey information, my three keywords. But it&#x27;s one hair away from being pure decoration, and I might delete it any day.</p>
+                <p>This is the first point I want to make. These flavors aren&#x27;t black and white. They come down to whether you have motivation. We&#x27;ll come back to this.</p>
+                <p>Second flavor. Context leakage.</p>
+                <p>This is the most fatal of the eight, in my opinion.</p>
+                <p>It means the interface keeps explaining its own backend, architecture, or the prompt you originally gave it to the end user.</p>
+                <p>For example, some file processing tool writes on the page &quot;All files processed locally in your browser for privacy.&quot; The problem is, the user doesn&#x27;t care how you process it, they just want to upload a file. Or some interface directly says &quot;Built with Hugo, written in Neovim.&quot;</p>
+                <p>The model can&#x27;t tell apart &quot;the instructions you gave it&quot; from &quot;what the user needs to read.&quot; You tell it &quot;this needs to run client-side,&quot; and it turns that sentence into a big line on the interface.</p>
+                <p>I almost made this mistake too. My homepage footer has a line that reads &quot;Built with plain HTML / native CSS.&quot;</p>
+                <p>That line is reporting my tech stack to the user. When someone looks at my homepage, what they care about is me, my projects, my contact info. Do they care whether I use Jekyll? No.</p>
+                <p>I kept it because I thought it was a selling point. But this is exactly what the Gist means by RLHF making the model think &quot;looks like effort&quot; scores higher than &quot;is useful.&quot; Didn&#x27;t I fall into the same trap?</p>
+                <p>Third flavor. Pulsing badges and fake telemetry.</p>
+                <p>Those badges with a pulsing green or blue dot next to them, &quot;ACTIVE,&quot; &quot;VERIFIED,&quot; &quot;LIVE.&quot;</p>
+                <p>The examples in the Gist I read and kept nodding. A student profile page with an &quot;ACTIVE&quot; badge, and that student is active the whole time they&#x27;re logged in, so what&#x27;s the point of that badge.</p>
+                <p>Badges should only be used for exceptional states, like &quot;disconnected&quot; or &quot;syncing, 3 items left.&quot; If a state is normal and perpetual, don&#x27;t show a badge.</p>
+                <p>I&#x27;ve stepped in this pit too. My blog list page has two buttons, &quot;Newest&quot; and &quot;Oldest,&quot; and I gave the default one a highlighted border. At the time I thought it was &quot;letting users know the current sort order,&quot; but thinking about it now, it&#x27;s just adding unnecessary visual emphasis to a constant state.</p>
+                <p>Fourth flavor. The purple aurora monoculture.</p>
+                <p>This one is too famous. That mindless #6366f1 indigo-violet button, the 135-degree diagonal gradient, a few blurry aurora blobs in the background.</p>
+                <p>The Gist says this is the single most over-represented color scheme in all template libraries, bar none.</p>
+                <p>When I built my homepage I deliberately avoided it. I chose neon cyan plus magenta on a deep black background. The reason is simple, purple gradients are the AI default aesthetic, and I wanted my page to not look AI-made.</p>
+                <p>But guess what. My current setup, deep black plus neon cyan plus magenta plus grid lines, in the category of cyberpunk personal homepages in 2026, is also becoming a kind of monoculture.</p>
+                <p>This is the deepest layer of the fourth flavor. You think you&#x27;re anti-formula, but you&#x27;re just circling on another plane of the formula.</p>
+                <p>Fifth flavor. Fingernail cards and card inception.</p>
+                <p>Cards with a colored little tab sticking out of the top, or a grid stuffed with identical rounded bordered cards, cards inside cards inside cards.</p>
+                <p>The model can&#x27;t handle whitespace and visual hierarchy, so instead of using type scale and margins to separate content, it wraps everything in a border plus rounded plus shadow container.</p>
+                <p>This one I really did hit. My homepage project section, six cards, all 1px borders with rounded corners and hover lift. At the time I thought it looked neat.</p>
+                <p>Looking at it now by the Gist&#x27;s standard, this is classic &quot;can&#x27;t use typography, only uses containers.&quot;</p>
+                <p>Later I made sling&#x27;s flagship card a full-width big card, trying to break this &quot;six-equal-cells&quot; monotony. But whether that counts as another form of card inception, I honestly don&#x27;t know.</p>
+                <p>Sixth flavor. Emoji and icon over-decoration.</p>
+                <p>Every heading prefixed with an emoji, &quot;🚀 Fast Performance,&quot; &quot;✨ Smart Workflows,&quot; &quot;💡 Pro Tip.&quot;</p>
+                <p>The model treats emoji as a zero-dependency icon substitute. But stuffing emoji into UI controls and headings is just visual noise.</p>
+                <p>My homepage doesn&#x27;t have this. I never used a single emoji throughout. Not because I had this Gist in mind at the time, but because I&#x27;ve never liked emoji in UI, I find them informal.</p>
+                <p>See, sometimes you avoid a pit not because you understand it, but because you just didn&#x27;t like it in the first place. Call it luck.</p>
+                <p>Seventh flavor. Performative marketing copy.</p>
+                <p>This is the funniest one I think, and also the one that most exposes &quot;this interface was written by AI.&quot;</p>
+                <p>Every screen reads like an insecure startup landing page. Screens full of verbs, Elevate, Supercharge, Unleash, Streamline, Empower, Unlock. All sorts of empty formulas, &quot;It&#x27;s not just a dashboard, it&#x27;s your command center.&quot; Login pages with seven slogans.</p>
+                <p>The Gist&#x27;s fix is especially blunt, swap bad examples for good ones.</p>
+                <p>Bad is &quot;Supercharge your team&#x27;s velocity with next-generation issue tracking.&quot; Good is &quot;Assign bugs, track progress, ship updates.&quot;</p>
+                <p>Bad is &quot;Welcome back, Alex! ✨ Ready to unleash today&#x27;s potential?&quot; Good is &quot;Projects&quot; or &quot;Open Tasks.&quot;</p>
+                <p>When I wrote my own homepage, I did try to avoid this tone in the copy. I never wrote anything about unleashing potential. But I wouldn&#x27;t dare say I&#x27;m completely clean, because self-narration like &quot;why a fresh grad obsessed over his personal site&quot; is itself a bit performative, just without the startup vocabulary.</p>
+                <p>Eighth flavor. The most interesting one, the &quot;tasteful AI&quot; trap.</p>
+                <p>This is the one I most want to talk about.</p>
+                <p>The first seven are mistakes AI makes by default. The eighth is, when AI tries to avoid those mistakes, it over-corrects into a new, equally predictable indie-hacker aesthetic.</p>
+                <p>Concretely it looks like this, warm oatmeal or cream paper background #FBF9F5, high-contrast editorial serif paired with JetBrains Mono, accent colors in terracotta, clay or sage green, decorative double slashes on tech headings.</p>
+                <p>The Gist says the counter-trend to slop has itself become a statistical average.</p>
+                <p>When I read this line, my back went a little cold.</p>
+                <p>Because I wasn&#x27;t just a bit resonant, I was hit right on the mark.</p>
+                <p>When I made the first version of my personal homepage, I chose exactly that, warm white background, ink-green accent, system sans-serif. What I was thinking was, clean, restrained, tech blog style, drawing a clear line from those purple gradients.</p>
+                <p>Later I changed it to cyberpunk. Why? Because I realized &quot;warm white plus restrained palette plus personal homepage&quot; is also becoming commonplace in 2026. It went from tasteful to another statistical average.</p>
+                <p>That&#x27;s why I jumped to the deep-black-neon end.</p>
+                <p>But do you think deep-black-neon is the safe zone? No. It&#x27;s becoming the new default for the cyberpunk category.</p>
+                <p>This is what&#x27;s truly scary about the eighth flavor. It tells you that &quot;avoiding AI flavor&quot; has no fixed endpoint. Every time you dodge one, a new average is waiting ahead.</p>
+                <p>So what do you do?</p>
+                <p>Writing this, I pulled out the most valuable part of this Gist, it&#x27;s right at the beginning, the first section.</p>
+                <p>It quotes a rule from filmmaking. A cinematographer said, the worst thing in cinema is an unmotivated camera move. If you pan across a scene, you&#x27;d better be following something moving through it, and that thing must matter to the story. Otherwise it&#x27;s just &quot;look at me, I&#x27;m a director&quot; bullshit. A dolly zoom that doesn&#x27;t convey vertigo is just a director showing off a trick.</p>
+                <p>Then it moves that rule to UI.</p>
+                <p>In UI, any visual flourish and layout exists for one reason only, to help the user orient, communicate state, and reduce cognitive friction.</p>
+                <p>The judgment is one sentence, does this element help the user understand what the tool does, where they are, and what to click next?</p>
+                <p>If not, it&#x27;s visual noise. Cut it.</p>
+                <p>The Gist&#x27;s final summary rule, I copied it down directly.</p>
+                <p>If a design choice exists only to announce that the creator knew how to make it, delete it.</p>
+                <p>You notice, this principle matters more than all eight flavors combined.</p>
+                <p>Because the eight flavors go stale. Today it&#x27;s purple gradients, tomorrow maybe warm beige, the day after deep-black-neon. Memorize the list of eight flavors, and in two years the list itself becomes a new flavor.</p>
+                <p>But the motivation principle doesn&#x27;t go stale.</p>
+                <p>It&#x27;s not a specific checklist item, it&#x27;s a thinking habit. Every time you add something, ask yourself, why am I adding this? If the answer is &quot;because it looks modern,&quot; &quot;because every other site has it,&quot; &quot;because it makes me look like I&#x27;m trying,&quot; then cut it.</p>
+                <p>If the answer is &quot;because it helps the user understand a state&quot; or &quot;because it guides attention,&quot; then keep it.</p>
+                <p>Back to my own homepage.</p>
+                <p>Looking at all that neon cyan now, those glowing borders, that grid background, I actually have answers in my head. Deep black and neon are to distinguish me from those warm-white blogs, that&#x27;s motivation. The flagship card is full-width because sling is the project I most want to show, that&#x27;s motivation. Hover lift because it gives feedback that &quot;this is clickable,&quot; that&#x27;s motivation.</p>
+                <p>But that small AGENT · HARNESS · CV line, honestly, I still haven&#x27;t fully figured out its motivation.</p>
+                <p>It might just be an unmotivated camera move.</p>
+                <p>I don&#x27;t know if you&#x27;ve felt this too, but when we make things now, it&#x27;s way too easy to do something &quot;to look professional&quot; rather than &quot;because it&#x27;s needed.&quot; AI amplifies this, because all the samples it learned from have &quot;looks professional&quot; and &quot;is actually useful&quot; mixed together.</p>
+                <p>So the real value of this Gist isn&#x27;t the eight-item list.</p>
+                <p>It&#x27;s teaching you, at every place where you want to say &quot;look what I can do,&quot; to stop and ask one question, does the user need this?</p>
+                <p>This question isn&#x27;t just useful for interfaces.</p>
+                <p>It&#x27;s useful for my writing too. Every time I want to add a subheading, add a bold, stack up a row of first-second-third, I have to ask, is this to help the reader understand, or to make myself look like I&#x27;m writing seriously?</p>
+                <p>The Gist&#x27;s author birep probably never imagined that the document he wrote, reeking of AI flavor, would end up teaching everyone how to remove AI flavor.</p>
+                <p>This is probably the most humorous thing about the AI era. The thing you want is often hidden inside the thing you most want to delete.</p>
+                <p>That&#x27;s all. If this was useful to you, feel free to star my GitHub, your star is the biggest motivation for me to keep taking things apart.</p>
+                <p>See you in the next one.</p>
+            </div>
+
+          </article>
+
+          <p class="post-backlinks">
+            <a href="../">← <span class="lang-zh">返回博客列表</span><span class="lang-en">Back to blog</span></a>
+            ·
+            <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+  
+
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../agent-safety-cameras/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">我给 AI 的每一步都装了摄像头</span><span class="lang-en">I Put a Camera on Every Step My AI Takes</span></span>
+          </a>
+          <span class="post-nav__spacer"></span>
+
+        </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
