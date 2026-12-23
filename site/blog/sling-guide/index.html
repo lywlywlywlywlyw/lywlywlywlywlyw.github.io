@@ -243,6 +243,60 @@
       .guide-fig, .guide-toc { break-inside: avoid; }
       .guide-fig { max-width: 90mm; }
     }
+
+    /* ── Left outline (wide screens only) ── */
+    html { scroll-behavior: smooth; }
+    .prose h2[id], .prose h3[id] { scroll-margin-top: 96px; }
+    .doc-outline {
+      display: none;
+      position: fixed;
+      top: 108px;
+      left: calc(max(16px, (100% - 1120px) / 2 - 236px));
+      width: 216px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      padding: 14px 0 14px 14px;
+      border-left: 1px solid var(--line-strong);
+      font-size: 0.78rem;
+    }
+    .doc-outline__title {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .doc-outline a {
+      display: block;
+      padding: 4px 0 4px 12px;
+      color: var(--muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      margin-left: -15px;
+      line-height: 1.45;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .doc-outline a:hover { color: var(--cyan); }
+    .doc-outline a.is-active {
+      color: var(--cyan);
+      border-left-color: var(--cyan);
+    }
+    .doc-outline a.doc-outline__part {
+      color: var(--ink-2);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .doc-outline a.doc-outline__part.is-active {
+      color: var(--magenta);
+      border-left-color: var(--magenta);
+    }
+    @media (min-width: 1560px) {
+      .doc-outline { display: block; }
+    }
+    @media print {
+      .doc-outline { display: none; }
+    }
   </style>
 
   <script type="application/ld+json">
@@ -546,6 +600,23 @@ description: 按城市和天数生成行程
         </nav>
   </main>
 
+  <nav class="doc-outline" aria-label="文档大纲 / Outline">
+    <p class="doc-outline__title"><span class="lang-zh">大纲</span><span class="lang-en">Outline</span></p>
+    <a class="doc-outline__part" href="#上篇智能体基础"><span class="lang-zh">上篇：智能体基础</span><span class="lang-en">Part I: Foundations</span></a>
+    <a href="#第-1-章-认识智能体-从会回答到会行动"><span class="lang-zh">1 认识智能体</span><span class="lang-en">1 What is an agent</span></a>
+    <a href="#第-2-章-工具与执行-agent所有的行动需要权限"><span class="lang-zh">2 工具与执行</span><span class="lang-en">2 Tools &amp; execution</span></a>
+    <a href="#第-3-章-理解上下文-窗口阈值与进度条"><span class="lang-zh">3 理解上下文</span><span class="lang-en">3 Context</span></a>
+    <a href="#第-4-章-知识与记忆-会话项目指令凭证"><span class="lang-zh">4 知识与记忆</span><span class="lang-en">4 Knowledge &amp; memory</span></a>
+    <a class="doc-outline__part" href="#下篇专题设计与实践"><span class="lang-zh">下篇：专题设计与实践</span><span class="lang-en">Part II: Topics</span></a>
+    <a href="#第-5-章-智能体记忆-压缩成六段交接书"><span class="lang-zh">5 智能体记忆</span><span class="lang-en">5 Agent memory</span></a>
+    <a href="#第-6-章-多智能体协作-run_subagent"><span class="lang-zh">6 多智能体协作</span><span class="lang-en">6 Multi-agent</span></a>
+    <a href="#第-7-章-自进化智能体-skills-积累经验"><span class="lang-zh">7 自进化智能体</span><span class="lang-en">7 Skills</span></a>
+    <a href="#第-8-章-agentic-rl-评测档与遥测"><span class="lang-zh">8 Agentic RL</span><span class="lang-en">8 Agentic RL</span></a>
+    <a href="#第-9-章-具身智能体-受限的身体"><span class="lang-zh">9 具身智能体</span><span class="lang-en">9 Embodiment</span></a>
+    <a href="#第-10-章-agent-infra-端点凭证容错"><span class="lang-zh">10 Agent Infra</span><span class="lang-en">10 Agent Infra</span></a>
+    <a class="doc-outline__part" href="#学完这条路回头看"><span class="lang-zh">回头看</span><span class="lang-en">Looking back</span></a>
+  </nav>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
@@ -564,6 +635,37 @@ description: 按城市和天数生成行程
 
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll(".doc-outline a[href^='#']"));
+      if (!links.length) return;
+      var map = {};
+      links.forEach(function (a) {
+        var id = decodeURIComponent(a.getAttribute("href").slice(1));
+        var target = document.getElementById(id);
+        if (target) map[id] = a;
+      });
+      var ids = Object.keys(map);
+      function update() {
+        var current = ids[0] || null;
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el && el.getBoundingClientRect().top <= 120) current = ids[i];
+        }
+        links.forEach(function (a) { a.classList.remove("is-active"); });
+        if (current && map[current]) map[current].classList.add("is-active");
+      }
+      var ticking = false;
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(function () { update(); ticking = false; });
+        }
+      }, { passive: true });
+      update();
+    })();
+  </script>
 
 </body>
 </html>
