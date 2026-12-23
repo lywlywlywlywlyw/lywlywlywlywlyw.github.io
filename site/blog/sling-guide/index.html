@@ -417,6 +417,7 @@
             </nav>
 
             <blockquote><p>贯穿案例：<strong>做一个小旅行助手</strong>（查天气 / 推荐目的地 / 生成三日行程）。 每一章问它一个问题，串起 sling 的十个能力面。</p></blockquote>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl-live.png" alt="sling REPL 实跑会话：/help、流式回答与 token 计账" loading="lazy" decoding="async"><figcaption>这就是 sling：一次真实的 REPL 会话（/help、流式回答、token 计账）</figcaption></figure>
             <hr>
             <h2 id="上篇智能体基础">上篇：智能体基础</h2>
             <h3 id="第-1-章-认识智能体-从会回答到会行动">第 1 章 认识智能体 —— 从会回答，到会行动</h3>
@@ -439,7 +440,6 @@ uv run --locked python -c "from sling.tool.box import TOOLS; print('tools regist
             <p>第二问让它读真实文件感受一下"会行动"：</p>
             <blockquote><p><strong>读一下 README.md，用两句话总结这个项目。除了 read_file 不要调用别的工具。</strong></p></blockquote>
             <figure class="guide-fig"><img src="../../assets/img/guide/repl_hello.png" alt="REPL 读文件总结" loading="lazy" decoding="async"><figcaption>REPL 读文件总结</figcaption></figure>
-            <figure class="guide-fig"><img src="../../assets/img/guide/repl-live.png" alt="REPL 实跑会话：中文自我介绍与 token 计账" loading="lazy" decoding="async"><figcaption>REPL 实跑会话</figcaption></figure>
             <p class="guide-label"><strong>1.4 TUI 视角</strong></p>
             <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling-tui</code></pre></div>
             <p>同样的问题在 TUI 里：你的输入、流式渲染的 Markdown 回答、工具卡片、底部 ctx 进度条（第 3 章细讲）：</p>
@@ -592,6 +592,7 @@ description: 按城市和天数生成行程
             </nav>
 
             <blockquote><p>Running example: <strong>a mini travel assistant</strong> (check weather / recommend destinations / build a three-day itinerary). Each chapter asks it one question, walking through ten faces of sling.</p></blockquote>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl-live.png" alt="A live sling REPL session: /help, streaming answers, token accounting" loading="lazy" decoding="async"><figcaption>This is sling: a real REPL session (/help, streaming answer, token accounting)</figcaption></figure>
             <hr>
             <h2 id="上篇智能体基础">Part I: Agent foundations</h2>
             <h3 id="第-1-章-认识智能体-从会回答到会行动">Chapter 1 — What is an agent: from answering to acting</h3>
@@ -614,7 +615,6 @@ uv run --locked python -c "from sling.tool.box import TOOLS; print('tools regist
             <p>The second prompt makes it read a real file, to feel what &quot;acting&quot; means:</p>
             <blockquote><p><strong>Read README.md and summarize the project in two sentences. Don't call any tool other than read_file.</strong></p></blockquote>
             <figure class="guide-fig"><img src="../../assets/img/guide/repl_hello.png" alt="REPL reads and summarizes a file" loading="lazy" decoding="async"><figcaption>REPL reads and summarizes a file</figcaption></figure>
-            <figure class="guide-fig"><img src="../../assets/img/guide/repl-live.png" alt="Live REPL session: Chinese self-intro with token accounting" loading="lazy" decoding="async"><figcaption>Live REPL session</figcaption></figure>
             <p class="guide-label"><strong>1.4 The TUI view</strong></p>
             <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling-tui</code></pre></div>
             <p>The same question in the TUI: your input, a streaming Markdown answer, tool cards, and the ctx progress bar at the bottom (chapter 3 goes deep on this):</p>
