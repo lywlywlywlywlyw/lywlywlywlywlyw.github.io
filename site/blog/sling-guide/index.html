@@ -574,9 +574,177 @@ description: 按城市和天数生成行程
             </div>
 
             <div class="lang-en">
-            <p>This guide is written in Chinese. The command tables, screenshots and chapter structure follow the original GUIDE.md exactly — switch to the Chinese version to read it. The source markdown ships with this page at <code>assets/img/guide/GUIDE.md</code>.</p>
-            <p>Every chapter pairs one question about the mini travel assistant with one capability of sling: the agent loop, nine tools with four-tier permissions, context budget and compaction, sessions and credentials, six-section summaries, run_subagent, skills, telemetry and bench profile, sandbox boundaries, then endpoints, credentials and retries.</p>
-            </div>
+            <p>This is the English version of the guide. The command tables, screenshots and chapter structure mirror the original <code>GUIDE.md</code> one to one; the source markdown also ships with this page at <code>assets/img/guide/GUIDE.md</code>.</p>
+
+            <nav class="guide-toc" aria-label="Chapters">
+              <a href="#第-1-章-认识智能体-从会回答到会行动"><span class="toc-no">1</span><span>What is an agent — from answering to acting</span></a>
+              <a href="#第-2-章-工具与执行-agent所有的行动需要权限"><span class="toc-no">2</span><span>Tools &amp; execution — every action needs permission</span></a>
+              <a href="#第-3-章-理解上下文-窗口阈值与进度条"><span class="toc-no">3</span><span>Context — window, threshold and progress bar</span></a>
+              <a href="#第-4-章-知识与记忆-会话项目指令凭证"><span class="toc-no">4</span><span>Knowledge &amp; memory — sessions, project instructions, credentials</span></a>
+              <a href="#第-5-章-智能体记忆-压缩成六段交接书"><span class="toc-no">5</span><span>Agent memory — compressing into a six-section handover</span></a>
+              <a href="#第-6-章-多智能体协作-run_subagent"><span class="toc-no">6</span><span>Multi-agent — run_subagent</span></a>
+              <a href="#第-7-章-自进化智能体-skills-积累经验"><span class="toc-no">7</span><span>Self-improving agents — skills</span></a>
+              <a href="#第-8-章-agentic-rl-评测档与遥测"><span class="toc-no">8</span><span>Agentic RL — bench profile and telemetry</span></a>
+              <a href="#第-9-章-具身智能体-受限的身体"><span class="toc-no">9</span><span>Embodiment — a constrained body</span></a>
+              <a href="#第-10-章-agent-infra-端点凭证容错"><span class="toc-no">10</span><span>Agent infra — endpoints, credentials, retries</span></a>
+            </nav>
+
+            <blockquote><p>Running example: <strong>a mini travel assistant</strong> (check weather / recommend destinations / build a three-day itinerary). Each chapter asks it one question, walking through ten faces of sling.</p></blockquote>
+            <hr>
+            <h2 id="上篇智能体基础">Part I: Agent foundations</h2>
+            <h3 id="第-1-章-认识智能体-从会回答到会行动">Chapter 1 — What is an agent: from answering to acting</h3>
+            <p class="guide-label"><strong>1.1 What sling is</strong></p>
+            <p>A coding agent you can read end to end: one agent loop, nine tools, one file per subsystem. The difference from a &quot;chatbot&quot; is the picture in this chapter: you don't just ask, it actually runs <code>read_file</code>, <code>dir</code>, writes files — acting requires permission, which sets up the later chapters.</p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>cd D:\workplace\sling
+uv sync --locked
+uv --version
+uv run --locked python -c "from sling.tool.box import TOOLS; print('tools registered:', len(TOOLS))"</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/env_check.png" alt="Environment self-check" loading="lazy" decoding="async"><figcaption>Environment self-check</figcaption></figure>
+            <p class="guide-label"><strong>1.2 Three entry points</strong></p>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>Entry</th><th>Command</th><th>Use it for</th></tr></thead><tbody><tr><td>REPL</td><td><code>uv run --locked sling</code></td><td>Interactive exploration, daily driver</td></tr><tr><td>One-shot task</td><td><code>sling --task "..."</code></td><td>Unattended runs, eval scripts</td></tr><tr><td>TUI</td><td><code>sling-tui</code></td><td>Full-screen UI, streaming Markdown</td></tr></tbody></table></div>
+            <p class="guide-label"><strong>1.3 First prompt: the travel assistant</strong></p>
+            <p>After starting the REPL, type in the task for this conversation:</p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling</code></pre></div>
+            <blockquote><p>Please enter your command -&gt;<strong>I want to build a mini travel assistant: check weather, recommend destinations, generate a three-day itinerary. Don't write code yet; tell me in three points which tools and modules this assistant needs.</strong></p></blockquote>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_travel.png" alt="Travel assistant opening" loading="lazy" decoding="async"><figcaption>Travel assistant opening</figcaption></figure>
+            <p>It splits the request into three points: a weather tool (cache + fallback + city-name validation), a destination recommender (knowledge base + theme matching), a three-day itinerary generator (weather-aware scheduling), plus an orchestrator tying them together. <strong>That is the first layer of an agent's value: turning a vague request into an executable structure.</strong></p>
+            <p>The second prompt makes it read a real file, to feel what &quot;acting&quot; means:</p>
+            <blockquote><p><strong>Read README.md and summarize the project in two sentences. Don't call any tool other than read_file.</strong></p></blockquote>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_hello.png" alt="REPL reads and summarizes a file" loading="lazy" decoding="async"><figcaption>REPL reads and summarizes a file</figcaption></figure>
+            <p class="guide-label"><strong>1.4 The TUI view</strong></p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>sling-tui</code></pre></div>
+            <p>The same question in the TUI: your input, a streaming Markdown answer, tool cards, and the ctx progress bar at the bottom (chapter 3 goes deep on this):</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/feed.png" alt="TUI main screen" loading="lazy" decoding="async"><figcaption>TUI main screen</figcaption></figure>
+            <hr>
+            <h3 id="第-2-章-工具与执行-agent所有的行动需要权限">Chapter 2 — Tools and execution: every action needs permission</h3>
+            <p class="guide-label"><strong>2.1 Nine tools, one table</strong></p>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>Category</th><th>Tools</th></tr></thead><tbody><tr><td>Read</td><td><code>read_file</code> <code>grep_file</code> <code>glob_file</code></td></tr><tr><td>Write</td><td><code>write_file</code> <code>edit_file</code></td></tr><tr><td>Execute</td><td><code>run_bash</code> <code>run_sandbox</code></td></tr><tr><td>Orchestrate</td><td><code>run_todo</code> <code>run_subagent</code></td></tr></tbody></table></div>
+            <p class="guide-label"><strong>2.2 Four permission tiers (redone in v0.6)</strong></p>
+            <p>A static check runs before asking you — most daily operations never bother you:</p>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>Tier</th><th>Behavior</th><th>Examples</th></tr></thead><tbody><tr><td>Tier 1</td><td><strong>Refused outright</strong>, no question asked</td><td><code>del</code> <code>rmdir</code> <code>format</code> <code>shutdown</code></td></tr><tr><td>Tier 2</td><td><strong>Always asks</strong>, cannot be bypassed</td><td>Absolute paths, <code>..</code>, <code>cd</code></td></tr><tr><td>Tier 3</td><td><strong>Silently allowed</strong></td><td><code>dir</code> <code>type</code> <code>findstr</code> <code>git status</code> <code>echo</code></td></tr><tr><td>Tier 4</td><td>Per-tool default</td><td><code>run_bash</code> and friends ask</td></tr></tbody></table></div>
+            <p>A task asking for <code>dir</code> runs with zero confirmation prompts (Tier 3 passes straight through):</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_allow.png" alt="Safe command runs without asking: dir executes directly" loading="lazy" decoding="async"><figcaption>Safe command runs without asking: dir executes directly</figcaption></figure>
+            <p class="guide-label"><strong>2.3 Pick one: yes / always / no</strong></p>
+            <p>A command not on the allowlist (<code>python script</code>) stops at the English confirmation line:</p>
+            <div class="code-block"><pre><code>the agent will use the tool: run_bash: command="..."
+ALLOW or Not(yes / always / no) -&gt;</code></pre></div>
+            <p>Reply <code>always</code> and the same tool skips asking for the rest of <strong>this session</strong> — the second run shows no prompt:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_allow_yes.png" alt="Dangerous command confirmed, always skips later prompts" loading="lazy" decoding="async"><figcaption>Dangerous command confirmed, always skips later prompts</figcaption></figure>
+            <p>Reply <code>no</code> and it won't run; the agent proposes an alternative:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_deny.png" alt="Denied with no" loading="lazy" decoding="async"><figcaption>Denied with no</figcaption></figure>
+            <p class="guide-label"><strong>2.4 Tier 1 static refusal</strong></p>
+            <p><code>del</code> isn't even asked about — straight to <code>-&gt; Failed denied</code>; the agent then explains and suggests non-destructive options:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_deny_static.png" alt="Static refusal: del is blocked outright" loading="lazy" decoding="async"><figcaption>Static refusal: del is blocked outright</figcaption></figure>
+            <p class="guide-label"><strong>2.5 Inline permission cards in the TUI</strong></p>
+            <p>The TUI doesn't cover the message stream with a modal; permission cards sit inline, with <code>y/a/n</code> shortcuts:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/inline.png" alt="Inline permission card" loading="lazy" decoding="async"><figcaption>Inline permission card</figcaption></figure>
+            <blockquote><p>Chapter 9 shows: the <code>--task</code> bench profile bypasses the whole permission stack; writes can only ever land in <code>sandbox/</code>.</p></blockquote>
+            <hr>
+            <h3 id="第-3-章-理解上下文-窗口阈值与进度条">Chapter 3 — Context: window, threshold and progress bar</h3>
+            <p class="guide-label"><strong>3.1 What ctx is</strong></p>
+            <p>Every request carries the full history; <code>[ctx]: 3218 / 64000</code> shows current tokens and the compaction threshold.</p>
+            <p class="guide-label"><strong>3.2 The TUI progress bar</strong></p>
+            <p>The status bar <code>ctx 12% ██░░…</code>: 20 blocks, gray under 70%, yellow under 85%, red at 85%+ — color shifts as it nears the threshold (bottom status bar of the TUI screenshot above).</p>
+            <p class="guide-label"><strong>3.3 Tuning the threshold</strong></p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>$env:SLING_COMPACT_LIMIT='3600'   # this process only; set it permanently in .env</code></pre></div>
+            <p class="guide-label"><strong>3.4 Auto compaction at the threshold</strong> (expanded in chapter 5)</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/compaction.png" alt="Context compaction" loading="lazy" decoding="async"><figcaption>Context compaction</figcaption></figure>
+            <p>In the shot, <code>[ctx]: 5747 / 3600</code> crosses the line → <code>[compact content]: compacting…</code> → <code>compact done -- 46.1s</code>; the task still finishes normally after two compactions.</p>
+            <hr>
+            <h3 id="第-4-章-知识与记忆-会话项目指令凭证">Chapter 4 — Knowledge and memory: sessions, project instructions, credentials</h3>
+            <p class="guide-label"><strong>4.1 Where sessions live</strong></p>
+            <p><strong><code>~/.sling/sessions/</code></strong>, one JSON per session; REPL and TUI share one library:</p>
+            <p>A conversation started in the TUI can be continued in the REPL with <code>/resume</code>.</p>
+            <p class="guide-label"><strong>4.2 Listing and switching sessions</strong></p>
+            <div class="code-block"><pre><code>/sessions        # list (newest first, -&gt; marks current)
+/resume 1        # switch to the n-th</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_resume.png" alt="Switching sessions with /resume" loading="lazy" decoding="async"><figcaption>Switching sessions with /resume</figcaption></figure>
+            <p>Start a new session with <code>/new</code> — the old one is saved immediately; quitting without saying anything leaves no junk files.</p>
+            <p class="guide-label"><strong>4.3 Project instructions: AGENTS.md</strong></p>
+            <p>An <code>AGENTS.md</code> at the workspace root is appended as the second system message (truncated past 24k characters). Put project conventions here; they apply to every session.</p>
+            <p class="guide-label"><strong>4.4 Credentials are knowledge too</strong></p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling login    # stores ~/.sling/credentials.json
+uv run --locked sling status   # shows where the key currently comes from</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/login_status.png" alt="sling status shows key source" loading="lazy" decoding="async"><figcaption>sling status shows key source</figcaption></figure>
+            <p>Priority: <strong>real environment variables &gt; sling login &gt; project .env</strong>.</p>
+            <hr>
+            <h2 id="下篇专题设计与实践">Part II: Topics and practice</h2>
+            <h3 id="第-5-章-智能体记忆-压缩成六段交接书">Chapter 5 — Agent memory: compressing into a six-section handover</h3>
+            <p>Context is full — how do you &quot;remember without overloading&quot;? sling compresses old history into a <strong>six-section structured summary</strong>:</p>
+            <ol><li><strong>Original Goal</strong> — what you asked for at the start</li><li><strong>Completed Steps</strong> — what was done (files, commands, decisions)</li><li><strong>Key Constraints &amp; Discoveries</strong> — constraints learned along the way</li><li><strong>Current File State</strong> — state of every touched file</li><li><strong>Remaining TODOs</strong> — what is left</li><li><strong>Critical Data</strong> — values the next instance must get verbatim</li></ol>
+            <blockquote><p>Design goal: <strong>another model instance can pick up seamlessly from these 6 sections alone</strong>. The removed original text is archived in <code>sling_history.jsonl</code>. Trigger screenshot in chapter 3.</p></blockquote>
+            <hr>
+            <h3 id="第-6-章-多智能体协作-run_subagent">Chapter 6 — Multi-agent: run_subagent</h3>
+            <p>Splittable subtasks go to a sub-agent; it spends its own turns and returns only a summary:</p>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>agent_type</th><th>Role</th></tr></thead><tbody><tr><td><code>explore_agent</code></td><td>Explore, read files, locate</td></tr><tr><td><code>coding_agent</code></td><td>Write code, edit files</td></tr><tr><td><code>planning_agent</code></td><td>Read + analyze, produce a plan</td></tr></tbody></table></div>
+            <p><code>run_subagent</code> is a Tier 4 tool that asks by default — you see it being approved along with its task summary:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_subagent.png" alt="run_subagent multi-agent" loading="lazy" decoding="async"><figcaption>run_subagent multi-agent</figcaption></figure>
+            <blockquote><p>Rule O2 of the system prompt: <strong>use it only when the subtask is genuinely separable</strong> — sub-agents are not free.</p></blockquote>
+            <hr>
+            <h3 id="第-7-章-自进化智能体-skills-积累经验">Chapter 7 — Self-improving agents: skills</h3>
+            <p>An agent's &quot;experience&quot; settles into skills (Markdown with frontmatter), invoked next time via <code>/skill</code>:</p>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>Built-in skill</th><th>Purpose</th></tr></thead><tbody><tr><td><code>review</code></td><td>Strict code review, output by severity</td></tr><tr><td><code>summarize</code></td><td>Structured overview of a file/directory</td></tr><tr><td><code>fix</code></td><td>Diagnose a failing fix, verify with tests</td></tr></tbody></table></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/repl_skill.png" alt="/skill review in action" loading="lazy" decoding="async"><figcaption>/skill review in action</figcaption></figure>
+            <p>Lookup order: project <code>.sling/skills/</code> &gt; <code>~/.sling/skills/</code> &gt; built-in — <strong>a project can override built-ins</strong>. That is what &quot;self-improving&quot; means: write the pitfall you hit into a skill and share it with the team.</p>
+            <p>A custom skill is just a <code>.md</code> file:</p>
+            <div class="code-block"><span class="code-lang">markdown</span><pre><code>---
+name: trip-plan
+description: Generate an itinerary by city and days
+---
+Generate an itinerary for $ARGUMENTS: day 1 / day 2 / day 3, marking indoor fallbacks. $ARGUMENTS is city and days.</code></pre></div>
+            <blockquote><p>The travel assistant's itinerary skill needs no code in v1 — <code>/skill trip-plan Beijing 3 days</code> is it.</p></blockquote>
+            <p>Type <code>/</code> in the TUI and every skill pops up with live filtering:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/slash.png" alt="Slash completion popup" loading="lazy" decoding="async"><figcaption>Slash completion popup</figcaption></figure>
+            <hr>
+            <h3 id="第-8-章-agentic-rl-评测档与遥测">Chapter 8 — Agentic RL: bench profile and telemetry</h3>
+            <p class="guide-label"><strong>8.1 Telemetry JSON</strong> (the interface for eval scripts)</p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling --task "Reply with two words only: connected. Do not call any tool." --telemetry-out run.json</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/task_ping.png" alt="One-shot task with telemetry" loading="lazy" decoding="async"><figcaption>One-shot task with telemetry</figcaption></figure>
+            <p>The <code>####SLING_RUN####{...}</code> line carries <code>outcome/calls/turns/ok/prompt_total/completion_total/calls_by_tool</code> — per-tool counts for multi-tool tasks:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/task_tools.png" alt="Multi-tool task" loading="lazy" decoding="async"><figcaption>Multi-tool task</figcaption></figure>
+            <p class="guide-label"><strong>8.2 The bench profile: an interference-free environment</strong></p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>$env:SLING_PROFILE='bench'</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/bench_profile.png" alt="bench profile" loading="lazy" decoding="async"><figcaption>bench profile</figcaption></figure>
+            <p><code>guard = False/False, turns = 300</code>: read/write restrictions lifted, <strong>four permission tiers bypassed</strong> (unattended), prompt swapped to &quot;don't ask, decide yourself&quot;. <strong>Only turn this on for benchmarks.</strong></p>
+            <blockquote><p>Exit codes: <code>completed=0</code>, <code>error=1</code>, <code>exhausted=3</code>, <code>timeout=4</code>, <code>interrupted=130</code>.</p></blockquote>
+            <hr>
+            <h3 id="第-9-章-具身智能体-受限的身体">Chapter 9 — Embodiment: a constrained body</h3>
+            <p>sling's &quot;body&quot; is the file system and shell — every action is boxed by boundaries:</p>
+            <p class="guide-label"><strong>9.1 Writes only in sandbox/</strong></p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/guard_write.png" alt="Write restriction" loading="lazy" decoding="async"><figcaption>Write restriction</figcaption></figure>
+            <p class="guide-label"><strong>9.2 Read before edit</strong></p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/guard_stale.png" alt="Edit without read is refused" loading="lazy" decoding="async"><figcaption>Edit without read is refused</figcaption></figure>
+            <blockquote><p>State refusals (<code>need_read</code>/<code>stale</code>/<code>exists</code>) return <strong>the current file content</strong> along with the reason — no guessing; permission refusals give the reason only.</p></blockquote>
+            <p class="guide-label"><strong>9.3 run_sandbox: container isolation</strong></p>
+            <p><code>run_sandbox</code> throws code into a network-less docker container (unavailable on native Windows; goes through WSL2):</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/guard_sandbox.png" alt="run_sandbox restriction" loading="lazy" decoding="async"><figcaption>run_sandbox restriction</figcaption></figure>
+            <p class="guide-label"><strong>9.4 Sub-shells can't see secrets</strong></p>
+            <p><code>run_bash</code> child environments are filtered for <code>*KEY*</code>/<code>*TOKEN*</code>/<code>*SECRET*</code>:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/guard_bash_env.png" alt="Secret filtering" loading="lazy" decoding="async"><figcaption>Secret filtering</figcaption></figure>
+            <hr>
+            <h3 id="第-10-章-agent-infra-端点凭证容错">Chapter 10 — Agent infra: endpoints, credentials, retries</h3>
+            <p class="guide-label"><strong>10.1 The credential chain</strong> (chapter 4 covered storage; this is the structure)</p>
+            <div class="code-block"><pre><code>real environment variables  &gt;  sling login  &gt;  project .env</code></pre></div>
+            <p>Launching with no key configured fails immediately, by design rather than a broken install:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/err_nokey.png" alt="No-key error" loading="lazy" decoding="async"><figcaption>No-key error</figcaption></figure>
+            <p class="guide-label"><strong>10.2 Multiple endpoints</strong></p>
+            <p>Any OpenAI-compatible endpoint, four lines of config. Tested on AMD Radeon Cloud:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/amd_wiring.png" alt="AMD config check" loading="lazy" decoding="async"><figcaption>AMD config check</figcaption></figure>
+            <p>A real request plus multi-turn tool calls:</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/amd_live.png" alt="AMD live request" loading="lazy" decoding="async"><figcaption>AMD live request</figcaption></figure>
+            <figure class="guide-fig"><img src="../../assets/img/guide/amd_tools.png" alt="AMD multi-turn tools" loading="lazy" decoding="async"><figcaption>AMD multi-turn tools</figcaption></figure>
+            <p class="guide-label"><strong>10.3 Wrong key, dead network</strong></p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/err_401.png" alt="401 error" loading="lazy" decoding="async"><figcaption>401 error</figcaption></figure>
+            <p>Connection errors retry with exponential backoff (5 tries, 2s→4s→8s→16s):</p>
+            <figure class="guide-fig"><img src="../../assets/img/guide/err_retry.png" alt="Automatic retry" loading="lazy" decoding="async"><figcaption>Automatic retry</figcaption></figure>
+            <p class="guide-label"><strong>10.4 Switching models on the fly</strong></p>
+            <div class="code-block"><span class="code-lang">powershell</span><pre><code>uv run --locked sling --model DeepSeek-V4-Flash --task "Reply with two words only: connected. Do not call any tool."</code></pre></div>
+            <figure class="guide-fig"><img src="../../assets/img/guide/model_switch.png" alt="Switching models with --model" loading="lazy" decoding="async"><figcaption>Switching models with --model</figcaption></figure>
+            <blockquote><p>Want to swap the travel assistant's model for tuning? <code>--model</code> switches per run, <code>/model</code> within a session, <code>.env</code>/<code>sling login</code> permanently — three layers, one job each.</p></blockquote>
+            <hr>
+            <h2 id="学完这条路回头看">Looking back at the road</h2>
+            <div class="table-wrap"><table class="post-table"><thead><tr><th>How-Agentic concept</th><th>sling counterpart</th><th>Chapter</th></tr></thead><tbody><tr><td>Agent loop</td><td><code>agent.py</code> <code>_run_turn</code></td><td>1</td></tr><tr><td>Tools &amp; execution</td><td>nine tools + four tiers</td><td>2</td></tr><tr><td>Context</td><td>ctx bar / <code>compact_limit</code></td><td>3</td></tr><tr><td>Knowledge &amp; memory</td><td>session store / AGENTS.md / credentials</td><td>4</td></tr><tr><td>Memory (special topic)</td><td>six-section summary compaction</td><td>5</td></tr><tr><td>Multi-agent</td><td><code>run_subagent</code></td><td>6</td></tr><tr><td>Self-improvement</td><td>three-level skill lookup</td><td>7</td></tr><tr><td>Agentic RL</td><td>bench profile + telemetry</td><td>8</td></tr><tr><td>Embodiment</td><td>sandbox boundaries</td><td>9</td></tr><tr><td>Agent infra</td><td>credential chain / endpoints / retries</td><td>10</td></tr></tbody></table></div>
+                        </div>
 
           </article>
 
