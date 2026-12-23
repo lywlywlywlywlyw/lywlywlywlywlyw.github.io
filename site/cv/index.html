@@ -438,22 +438,27 @@
             <article class="project-detail" id="project-1">
               <div class="project-detail__head">
                 <span class="project-index">01</span>
-                <span class="project-tags"><span class="tag">Agent Loop</span><span class="tag">26 tools</span><span class="tag">Multi-Agent</span></span>
+                <span class="project-tags"><span class="tag">ReAct Agent</span><span class="tag">FastAPI</span><span class="tag">SSE</span></span>
               </div>
               <h3>
-                <span class="lang-zh">easycode · 集成式 Agent Harness（学习版）</span>
-                <span class="lang-en">easycode · Integrated Agent Harness</span>
+                <span class="lang-zh">TaskPal · 本地 AI 工作助手</span>
+                <span class="lang-en">TaskPal · Local AI Work Assistant</span>
               </h3>
               <ul class="bullet-list">
                 <li>
-                  <span class="lang-zh">用约 3700 行 Python 从零实现编码智能体运行时：26 个内置工具（bash/文件编辑/任务板/worktree/MCP 等）、Hooks 拦截、定时/后台/团队事件注入与动态系统提示词</span>
-                  <span class="lang-en">Built a coding-agent runtime from scratch in ~3.7K lines of Python: 26 built-in tools (bash, file editing, task board, worktrees, MCP), hook interception, cron/background/team event injection, and dynamic system prompts</span>
+                  <span class="lang-zh">自研 OpenAI 兼容 ReAct 引擎：流式事件协议、9 个内置工具（文件读写带读改门禁、终端命令黑名单+超时+确认、ask_user 反向提问、任务清单、三类子代理）、指数退避重试与上下文自动压缩</span>
+                  <span class="lang-en">Hand-written OpenAI-compatible ReAct engine: streaming event protocol, 9 built-in tools (file I/O with read-before-edit guards, terminal commands with blacklist/timeout/approval, ask_user, task lists, three subagent types), exponential-backoff retries and automatic context compaction</span>
                 </li>
                 <li>
-                  <span class="lang-zh">实现任务板（依赖图防环 + 跨进程文件锁）、JSONL 信箱多智能体协作（计划审批/关闭协议）、四层上下文压缩、429/529 指数退避与备用模型降级、长期记忆提取与检索</span>
-                  <span class="lang-en">Implemented a task board (dependency-cycle-proof, cross-process file locks), mailbox-based multi-agent teamwork with plan-approval/shutdown protocols, 4-layer context compaction, 429/529 exponential backoff with model fallback, and long-term memory extraction &amp; retrieval</span>
+                  <span class="lang-zh">FastAPI 后端 + 原生 JS 三栏前端：SSE 全链路实时推送（断线按 Last-Event-ID 续传）、多会话并行互不阻塞、四档权限随时切换、会话回放与 Markdown 导出、token 用量与成本实时观测</span>
+                  <span class="lang-en">FastAPI backend with a vanilla-JS three-pane frontend: full-chain SSE streaming (resumable via Last-Event-ID), parallel non-blocking sessions, four switchable permission modes, session replay and Markdown export, live token/cost tracking</span>
                 </li>
               </ul>
+              <div class="project-repo-row">
+                <a href="https://github.com/lywlywlywlywlyw/TaskPal" target="_blank" rel="noopener noreferrer">
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </article>
 
             <article class="project-detail" id="project-2">
@@ -471,8 +476,8 @@
                   <span class="lang-en">A minimal single-file harness (openai SDK, four tools) teaching the four essentials: stop conditions, argument dispatch, result feedback and boundary guards</span>
                 </li>
                 <li>
-                  <span class="lang-zh">配套架构图、五个由易到难的练习与自测题，作为理解主项目 easycode 的入口教程</span>
-                  <span class="lang-en">Ships with an architecture map, five graded exercises and self-check questions as the on-ramp to the full easycode runtime</span>
+                  <span class="lang-zh">配套架构图、五个由易到难的练习与自测题，作为理解 sling 与 TaskPal 这类完整 harness 的入口教程</span>
+                  <span class="lang-en">Ships with an architecture map, five graded exercises and self-check questions as the on-ramp to full harnesses like sling and TaskPal</span>
                 </li>
               </ul>
               <div class="project-repo-row">
