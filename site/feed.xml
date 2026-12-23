@@ -15,6 +15,13 @@
       <description>10 章实战指南：贯穿一个小旅行助手案例，从 agent 循环、四层权限、上下文压缩到多智能体、skills 与 Agent Infra，每个能力配真实截图。</description>
     </item>
     <item>
+      <title>我把 sling 开源了</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/sling-opensource/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/sling-opensource/</guid>
+      <pubDate>2026-12-23T20:00:00+08:00</pubDate>
+      <description>博客里放了快一个月的源码链接，一直是 404。今天我把 sling 开源了。这篇讲讲为什么锁了这么久，为什么最后决定开，以及开源前我干了什么。</description>
+    </item>
+    <item>
       <title>教 AI 去掉 AI 味的那份文档，自己就一身 AI 味</title>
       <link>https://lywlywlywlywlywlyw.github.io/blog/llm-ui-smells/</link>
       <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/llm-ui-smells/</guid>

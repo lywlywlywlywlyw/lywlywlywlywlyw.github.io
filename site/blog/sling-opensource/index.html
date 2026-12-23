@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我把 sling 开源了 · 刘一苇</title>
+  <meta name="description" content="博客里放了快一个月的源码链接，一直是 404。今天我把 sling 开源了。这篇讲讲为什么锁了这么久，为什么最后决定开，以及开源前我干了什么。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/sling-opensource/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我把 sling 开源了 / I Open-Sourced sling">
+  <meta property="og:description" content="博客里放了快一个月的源码链接，一直是 404。今天我把 sling 开源了。这篇讲讲为什么锁了这么久，为什么最后决定开，以及开源前我干了什么。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/sling-opensource/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "我把 sling 开源了",
+  "alternativeHeadline": "I Open-Sourced sling",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "博客里放了快一个月的源码链接，一直是 404。今天我把 sling 开源了。这篇讲讲为什么锁了这么久，为什么最后决定开，以及开源前我干了什么。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/sling-opensource/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/sling-opensource/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "sling, opensource, agent, harness"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="我把 sling 开源了 · 刘一苇" data-title-en="I Open-Sourced sling · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-23
+      </p>
+      <h1>
+        <span class="lang-zh">我把 sling 开源了</span>
+        <span class="lang-en">I Open-Sourced sling</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">博客里放了快一个月的源码链接，一直是 404。今天我把 sling 开源了。这篇讲讲为什么锁了这么久，为什么最后决定开，以及开源前我干了什么。</span>
+        <span class="lang-en">The source link in my blog has been a 404 for almost a month. Today I open-sourced sling. This post is about why it stayed locked, why I finally opened it, and what I did beforehand.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+                <p>事情是这样的。</p>
+                <p>今天晚上，我把 sling 的仓库从 private 切成了 public。</p>
+                <p>按说这就是点一个按钮的事，GitHub 后台一个绿色的小按钮，点下去，完事。</p>
+                <p>但我为这一个按钮，磨蹭了快一个礼拜。</p>
+                <p>而且说来好笑，在点下去之前，我干的第一件事不是写 README，是把我博客里所有「源码在这里」的链接翻出来数了一遍。</p>
+                <p>因为我那个广告牌，挂了快一个月了。</p>
+                <p>广告指向的商品，今天才上架。</p>
+                <p>看这个系列的老朋友应该知道这条路是怎么走过来的。最开始是一个几百行的 mini-agent，写完那篇《我花几千行代码，亲手造了一个 Claude Code》，代码是公开的，谁都能去看。后来是 mini-harness，也是公开的。再后来这两个小玩意一路长，长成了 sling，四层权限、结构化压缩、多智能体、skills，TUI 还带斜杠补全和内联权限卡。</p>
+                <p>然后它就变成了一个私有仓库。</p>
+                <p>对，你没看错。我从第二篇博客开始就在文章里放仓库链接，引导大家去看源码，而那个链接，一直是 404。</p>
+                <p>最离谱的是前两天发的 sling 十章指南，二十九张图，十个章节，每一章都在讲「这个能力在 box.py 的哪一层」。有读者真去搜了仓库，搜不到，跑来问我链接是不是写错了。</p>
+                <p>我能说什么，我说商品还没上架呢。</p>
+                <p>为什么要锁着，理由翻来覆去就那几个。</p>
+                <p>怕丢人。sling 现在加上 TUI 三千六百多行，核心不算 TUI 也有两千五，里面肯定有我现在回头看会脸红的代码。自己写的时候觉得这设计真妙，过了俩月再看，这命名是谁起的。</p>
+                <p>怕被抄。这个我承认动过一瞬间的念头，虽然后来想想，一个没有用户没有 star 的项目，被抄是看得起它。</p>
+                <p>怕泄露。这个是真怕。仓库旁边就躺着 .env，.env 里躺着真金白银的 API key。万一哪天手滑把不该提交的东西提交了进去，历史里就洗不掉了。</p>
+                <p>于是它就一直锁着，我继续在博客里一篇一篇地喊大家去看源码，而那个门，一直没开。</p>
+                <p>这就是我说的，最值钱的资产和广告，是脱节的。</p>
+                <p>前几天我跟朋友认真聊了一次这个事，聊着聊着聊到了一个更飘的话题，我说你觉不觉得，sling 能不能拿去融资。</p>
+                <p>朋友问我的第一个问题不是代码写得好不好，是，它有谁在用。</p>
+                <p>我愣了一下。</p>
+                <p>第二个问题，它比 Claude Code 强在哪，强出来的那一块，别人抄起来要多久。</p>
+                <p>我又愣了一下。</p>
+                <p>第三个问题连问都没有，直接就是，商业模式呢。我不收钱，它不赚钱，中间没有任何一个环节会产生数字。</p>
+                <p>聊完的结论很清楚，融不了。没有差异化的楔子，没有用户证据，没有商业模式，这三样缺一样都融不了，我缺了三样。</p>
+                <p>但那天聊完我反而松了口气。因为我发现这个项目作为「想拿它赚钱的东西」，价值早就封顶了，可它作为「我简历上最能打的一行」，价值已经兑现了大半。面试聊 agent，我不背八股，我把 box.py 打开来，一层一层地讲。这比任何一句背下来的话都管用。</p>
+                <p>那既然赚不了钱，锁着它图什么呢。</p>
+                <p>想明白这一层，开源就不是一个艰难的决定，是一个迟到的决定。</p>
+                <p>开源不是发布产品。产品要面向用户，要维护 issue，要写迁移文档。sling 不是产品，它是一个「可读」的东西，我博客里吹过的所有能力，权限四层也好，结构化压缩也好，全都能在源码里找到对应的那段代码。开源它，不是上线，是兑现。兑现我这一个月在博客里许下的那个「可读」承诺。</p>
+                <p>好了，决定做完了，接下来是整套流程里最不浪漫的部分，打扫卫生。</p>
+                <p>第一件事，把不该公开的东西搬走。GUIDE、TUTORIAL、BUG_STORIES，这三份是写给自己的文档，BUG_STORIES 里全是踩坑时骂骂咧咧的原话，留在仓库里不合适。文档正文早就发在网站上了，仓库里只留个链接就好。</p>
+                <p>第二件事，查 key。这个我是真的怂，把 git 历史从头到尾翻了一遍，确认 .env 从来没进过任何一次提交，带 key 的文件在历史里一个都不存在。翻的时候手心是出汗的，虽然我九成确定没事，但剩下那一成的赌注，是我的 key。</p>
+                <p>第三件事，是打扫的时候扫出来的 bug。README 里写的 clone 地址，是个占位符。一个准备开源的项目，README 里连仓库地址都是假的，这个要是直接公开出去，第一天就得被人笑。</p>
+                <p>都弄完，测试跑了 89 个，全过。提交推上去，29 个 commit，整整齐齐。</p>
+                <p>然后就到点按钮的时候了。</p>
+                <p>说实话，点下去那一刻我手没抖。真正泄劲的是我，点完之后我把仓库页面刷新了三遍，看着那个 public 的标签，跟查快递发货一样，确认它真的已经在外面了。</p>
+                <p>一个我写了俩月的项目，两千五百行核心代码，从这一秒起，任何人都可以 clone 下来看。</p>
+                <p>怎么说呢，有点像把家里重新装修完，第一次请朋友上门。你明知道他会在某个角落发现你没贴好的墙纸，但门已经开了。</p>
+                <p>说个更虚一点的感受。</p>
+                <p>我有时候觉得，代码这个东西，写完只是完成了一半。另一半，要等它被人读到的时候才算完成。mini-agent 被读到过，mini-harness 被读到过，它们是小，但它们公开地小着。sling 长大了，成熟了，反而躲起来了，这不对劲。</p>
+                <p>现在它也出来了。三级台阶，mini-agent，mini-harness，sling，每一级都是公开的，这个系列到这里才算闭环。</p>
+                <p>老规矩，仓库在 github.com/lywlywlywlywlyw/sling，MIT 协议，随便看，随便改。要是你拿它做出了什么好玩的东西，记得告诉我一声。</p>
+                <p>如果你也写了个自己用的工具，一直觉得还不到公开的时候，这篇就是写给你的。没有完美的公开时机，只有迟到的公开时机。你看我，广告都挂一个月了。</p>
+                <p>以上，既然看到这里了，如果这篇对你有点用，欢迎去给 sling 点个 star。你的 star 是这个刚上架的商品收到的第一笔订单，也是我继续折腾下去的最大动力。</p>
+                <p>我们，下篇再见。</p>
+          </div>
+
+          <div class="lang-en">
+                <p>So here's the story.</p>
+                <p>Tonight I flipped my sling repo from private to public.</p>
+                <p>In theory that's one click. A little green button in the GitHub dashboard, click it, done.</p>
+                <p>But I procrastinated on that one button for the better part of a week.</p>
+                <p>And here's the funny part. Before clicking it, the first thing I did wasn't writing a README. It was digging up every "source here" link in my blog posts and counting them.</p>
+                <p>Because my billboard had been up for almost a month.</p>
+                <p>And the product it advertised only hit the shelves today.</p>
+                <p>If you've been following this series, you know how the road got here. It started with a few-hundred-line mini-agent. When I finished that post, I Built My Own Claude Code in a Few Thousand Lines, the code was public, anyone could go read it. Then came mini-harness, also public. Later those two little toys kept growing, until they became sling: four layers of permissions, structured compaction, multi-agent, skills, and a TUI with slash completion and inline permission cards.</p>
+                <p>Then it became a private repo.</p>
+                <p>Yes, you read that right. From my second blog post on, I put the repo link in every article, inviting people to go read the source. And that link was a 404 the whole time.</p>
+                <p>The most ridiculous part was the ten-chapter sling guide I published a couple of days ago. Twenty-nine screenshots, ten chapters, every chapter explaining which layer of box.py a capability lives in. One reader actually went looking for the repo, couldn't find it, and asked me if the link was a typo.</p>
+                <p>What could I say? That the product hadn't hit the shelves yet?</p>
+                <p>Why was it locked? The reasons come down to the usual few.</p>
+                <p>Fear of embarrassment. sling is now over 3,600 lines with the TUI, about 2,500 without it, and there are definitely spots I'd blush at looking back now. When I wrote them the design felt brilliant. Two months later I read the same lines and wonder who chose that name.</p>
+                <p>Fear of copying. I'll admit the thought crossed my mind for a second, though honestly, for a project with no users and no stars, getting copied would be a compliment.</p>
+                <p>Fear of leaks. This one was real fear. Sitting right next to the repo was a .env file, and inside that .env were API keys worth real money. One careless commit of the wrong thing, and git history never forgets.</p>
+                <p>So it stayed locked, while I kept shouting post after post in the blog, go read the source.</p>
+                <p>This is what I meant by the most valuable asset and the advertising being out of sync.</p>
+                <p>A few days ago I talked this through with a friend, and the conversation drifted somewhere loftier. I asked, do you think sling could raise funding?</p>
+                <p>His first question wasn't whether the code was good. It was, who is using it?</p>
+                <p>I paused.</p>
+                <p>His second question, where is it actually better than Claude Code, and how long would it take someone else to copy that edge?</p>
+                <p>I paused again.</p>
+                <p>The third question he didn't even ask. He just went straight to, what's the business model? I don't charge money, it makes no money, and nowhere in between does any number get produced.</p>
+                <p>The conclusion was clear. Not fundable. No differentiated wedge, no user evidence, no business model. Missing one of the three sinks it, and I was missing all three.</p>
+                <p>But walking away from that talk, I actually felt relieved. Because I realized that as a thing meant to make money, this project's value had long since plateaued. As the strongest line on my resume, though, its value had mostly been cashed in. When interviews turn to agents, I don't recite canned answers. I open box.py and walk through it layer by layer. That beats any rehearsed line.</p>
+                <p>So if it can't make money, what was the point of keeping it locked?</p>
+                <p>Once that clicked, open-sourcing stopped being a hard decision and became a late one.</p>
+                <p>Open-sourcing isn't shipping a product. A product faces users, maintains issues, writes migration docs. sling isn't a product. It's a readable thing. Every capability I've bragged about in this blog, the four permission layers, the structured compaction, all of it maps to a specific chunk of source you can go find. Open-sourcing it isn't a launch. It's making good on the readability promise this blog has been making for a month.</p>
+                <p>OK, decision made. What came next was the least romantic part of the whole process: cleaning house.</p>
+                <p>First thing, move out what shouldn't be public. GUIDE, TUTORIAL, BUG_STORIES. Those three are documents written for myself, and BUG_STORIES is full of the actual curse words from debugging sessions. Not appropriate for a repo. The real docs were already published on my website, so the repo just keeps links.</p>
+                <p>Second thing, hunt for keys. This one genuinely scared me. I went through the entire git history start to finish and confirmed that .env had never once been committed, that no file containing a key existed anywhere in history. My palms were sweating while I dug, even though I was ninety percent sure it was clean. The other ten percent was staked with my keys.</p>
+                <p>The third thing was a bug the cleanup flushed out. The clone URL in the README was a placeholder. A repo getting ready to go public, with a fake repository address in its README. If that had shipped, day one would have been laughter.</p>
+                <p>All done, 89 tests run, all passing. Commits pushed, 29 of them, neat and tidy.</p>
+                <p>Then came the moment of the button.</p>
+                <p>Honestly, my hand didn't shake when I clicked. What got me was after. I refreshed the repo page three times, staring at that public label like tracking a package that just shipped, confirming it was really out there now.</p>
+                <p>A project I wrote for two months, 2,500 lines of core code, and from that second on, anyone could clone it and read it.</p>
+                <p>How do I put it. It's like finishing a home renovation and having friends over for the first time. You know they'll spot the wallpaper you didn't quite finish in some corner, but the door is open.</p>
+                <p>Now for something a bit more abstract.</p>
+                <p>I sometimes think code is only half finished when the writing stops. The other half completes when someone reads it. mini-agent was read. mini-harness was read. They were small, but they were publicly small. sling grew up, matured, and then hid. That wasn't right.</p>
+                <p>Now it's out too. Three steps, mini-agent, mini-harness, sling, each one public. Only now does this series close the loop.</p>
+                <p>As usual, the repo is at github.com/lywlywlywlywlyw/sling, MIT license. Read it, fork it, do whatever. If you build something fun with it, tell me about it.</p>
+                <p>If you've built a tool for yourself and keep feeling it isn't ready to go public, this post is for you. There is no perfect moment to go public, only a late one. Look at me, my billboard was up for a month.</p>
+                <p>That's all. If this post was useful, go give sling a star. Your star is the first order this newly shelved product receives, and the biggest motivation for me to keep tinkering.</p>
+                <p>See you in the next one.</p>
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  
+
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../agent-safety-cameras/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">我给 AI 的每一步都装了摄像头</span><span class="lang-en">I Put a Camera on Every Step My AI Takes</span></span>
+          </a>
+          <span class="post-nav__spacer"></span>
+
+        </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
