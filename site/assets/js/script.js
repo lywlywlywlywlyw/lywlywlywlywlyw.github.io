@@ -1,5 +1,5 @@
-﻿/*!
- * Yiwei Liu 鈥?personal website 路 cyberpunk theme
+/*!
+ * Yiwei Liu — personal website · cyberpunk theme
  * Vanilla JS only: language toggle, fixed-header scroll state, reveal animation, print.
  * Theme is always dark (the cyberpunk base); no theme switch needed.
  */
@@ -45,9 +45,9 @@
     var lang = currentLang();
 
     if (langToggle) {
-      langToggle.textContent = lang === "zh" ? "EN" : "涓枃";
-      langToggle.setAttribute("aria-label", lang === "zh" ? "鍒囨崲涓鸿嫳鏂? : "Switch to Chinese");
-      langToggle.title = lang === "zh" ? "Switch to English" : "鍒囨崲鍒颁腑鏂?;
+      langToggle.textContent = lang === "zh" ? "EN" : "中文";
+      langToggle.setAttribute("aria-label", lang === "zh" ? "切换为英文" : "Switch to Chinese");
+      langToggle.title = lang === "zh" ? "Switch to English" : "切换到中文";
     }
 
     updateTitle();
