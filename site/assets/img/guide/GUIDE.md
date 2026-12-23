@@ -32,7 +32,7 @@ uv run --locked python -c "from sling.tool.box import TOOLS; print('tools regist
 
 **1.3 第一次提问：小旅行助手**
 
-输入下面把 REPL 启动后，用户可以输入本次对话的任务：
+启动 REPL 后，用中文输入本次任务：
 
 ```powershell
 uv run --locked sling
@@ -117,7 +117,8 @@ TUI 不弹模态框盖住消息流，权限卡嵌在流里，`y/a/n` 快捷键�
 
 ![内联权限卡片](docs_assets/img/inline.png)
 
-> 第 9 章会看到：`--task` 评测档绕过整套权限层；写操作永远只能落在 `sandbox/`。
+> 第 9 章会看到：`SLING_PROFILE=bench` 才绕过权限层；平时 `--task` 跑工具免确认，
+> 但读写限制（`guard = True/True`）仍在；写操作永远只能落在 `sandbox/`。
 
 ---
 
@@ -142,8 +143,9 @@ $env:SLING_COMPACT_LIMIT='3600'   # 本次进程生效；永久改 .env
 
 ![上下文压缩](docs_assets/img/compaction.png)
 
-图里 `[ctx]: 5747 / 3600` 超限 → `[compact content]: compacting…`
-→ `compact done -- 46.1s`，压缩 2 次后任务仍正常跑完。
+图里 `[ctx]: 5165 / 3600` 起持续超限 → `[compact content]: compacting…`
+→ `compact done -- 74.8s`，全跑 3 次压缩（74.8s / 50.9s / 18.4s），
+12 次读文件全部成功，任务正常收尾。
 
 ---
 
@@ -317,9 +319,10 @@ sling 的"身体"是文件系统与 shell——所有行动都被边界框住：
 真实环境变量  >  sling login  >  项目 .env
 ```
 
-没配 key 时启动直接报错，设计如此不是安装坏：
+没配 key 时，`sling login/status/logout` 仍能用（它们不 import 配置模块），
+但一进 REPL 就在配置模块 import 时抛 `RuntimeError`——设计如此，不是安装坏：
 
-![无 key 报错](docs_assets/img/err_nokey.png)
+![无 key 报错](docs_assets/img/err_nokey_repl.png)
 
 **10.2 多端点**
 
@@ -337,7 +340,8 @@ sling 的"身体"是文件系统与 shell——所有行动都被边界框住：
 
 ![401 报错](docs_assets/img/err_401.png)
 
-连接类错误自动指数退避（5 次，2s→4s→8s→16s）：
+连接类错误自动指数退避：最多 5 次尝试、4 行 `[retry]` 日志，
+基准 2 秒逐次翻倍（本次实测 3.0s → 4.7s → 8.2s → 16.0s）：
 
 ![自动重试](docs_assets/img/err_retry.png)
 
