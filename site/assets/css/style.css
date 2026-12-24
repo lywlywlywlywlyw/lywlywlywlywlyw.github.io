@@ -876,6 +876,18 @@ html[data-lang="en"] .lang-zh {
   box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
 }
 
+/* Kaggle competition link chips (medal emoji + competition name) */
+.project-comp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-repo-link--comp {
+  font-size: 0.7rem;
+  padding: 4px 9px;
+}
+
 /* --------------------------------------------------------------------------
    Flagship project card (spans both columns, neon glow, data strip)
    -------------------------------------------------------------------------- */
