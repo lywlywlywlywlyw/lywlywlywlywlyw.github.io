@@ -5,8 +5,15 @@
     <link>https://lywlywlywlywlyw.github.io/blog/</link>
     <description>刘一苇的技术博客：Agent Harness、Python 工程链与踩坑实录。</description>
     <language>zh-CN</language>
-    <lastBuildDate>2026-12-20T09:00:00+08:00</lastBuildDate>
+    <lastBuildDate>2026-12-31T16:40:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>我的开源项目里，有几个查无此人的提交</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/unlinked-commits/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/unlinked-commits/</guid>
+      <pubDate>2026-12-31T16:40:00+08:00</pubDate>
+      <description>给 sling 更新 README 的时候，我发现有几个提交的作者是灰色小人。邮箱是我的，GitHub 却不认识它。这篇讲讲 GitHub 怎么认人、怎么把历史改回来，以及为什么你写的代码和你被记住的代码，中间隔着一个邮箱。</description>
+    </item>
     <item>
       <title>sling 实践指南</title>
       <link>https://lywlywlywlywlyw.github.io/blog/sling-guide/</link>

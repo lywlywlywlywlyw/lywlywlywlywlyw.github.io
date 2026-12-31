@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的开源项目里，有几个查无此人的提交 · 刘一苇</title>
+  <meta name="description" content="给 sling 更新 README 的时候，我发现有几个提交的作者是灰色小人。邮箱是我的，GitHub 却不认识它。这篇讲讲 GitHub 怎么认人、怎么用 filter-branch 把历史改回来，以及为什么你写的代码和你被记住的代码，中间隔着一个邮箱。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/unlinked-commits/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我的开源项目里，有几个查无此人的提交 / My Open-Source Repo Had Commits by Nobody">
+  <meta property="og:description" content="给 sling 更新 README 的时候，我发现有几个提交的作者是灰色小人。邮箱是我的，GitHub 却不认识它。这篇讲讲 GitHub 怎么认人、怎么用 filter-branch 把历史改回来，以及为什么你写的代码和你被记住的代码，中间隔着一个邮箱。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/unlinked-commits/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "我的开源项目里，有几个查无此人的提交",
+  "alternativeHeadline": "My Open-Source Repo Had Commits by Nobody",
+  "datePublished": "2026-12-31",
+  "dateModified": "2026-12-31",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "给 sling 更新 README 的时候，我发现有几个提交的作者是灰色小人。邮箱是我的，GitHub 却不认识它。这篇讲讲 GitHub 怎么认人、怎么用 filter-branch 把历史改回来，以及为什么你写的代码和你被记住的代码，中间隔着一个邮箱。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/unlinked-commits/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/unlinked-commits/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "git, github, filter-branch, 开源, 提交"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="我的开源项目里，有几个查无此人的提交 · 刘一苇" data-title-en="My Open-Source Repo Had Commits by Nobody · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2026-12-31
+      </p>
+      <h1>
+        <span class="lang-zh">我的开源项目里，有几个查无此人的提交</span>
+        <span class="lang-en">My Open-Source Repo Had Commits by Nobody</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">给 sling 更新 README 的时候，我发现有几个提交的作者是灰色小人。邮箱是我的，GitHub 却不认识它。这篇讲讲 GitHub 怎么认人、怎么用 filter-branch 把历史改回来，以及为什么你写的代码和你被记住的代码，中间隔着一个邮箱。</span>
+        <span class="lang-en">Updating sling's README, I spotted commits authored by a grey figure. The email was mine — GitHub just didn't know it. How GitHub identifies you, how to rewrite history with filter-branch, and why there's an email between the code you wrote and the code you're remembered for.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+
+                <p>事情是这样的。</p>
+                <p>前几天晚上，我照常给 sling 更新 README，加了个 star 曲线图，推上去，然后顺手点开仓库页面欣赏了一眼自己的劳动成果。</p>
+                <p>然后我看见有几个提交旁边，头像是灰的。</p>
+                <p>不是别的头像，是那种没有头像的灰色占位小人，提交人一栏写的也不是我的 ID，是一串陌生的字符。</p>
+                <p>我当时就愣住了。</p>
+                <p>我的仓库，我的提交，怎么会不是我的。</p>
+                <p>点开一看，那些提交的作者邮箱，写的是一个 yl889 开头的邮箱。是我的学校邮箱，确实也是我的，但 GitHub 不认识它。</p>
+                <p>这里得先讲一下 GitHub 是怎么认人的。</p>
+                <p>很多人以为 GitHub 靠用户名认人，其实不是。你本地每次提交，git 都会把一个邮箱地址写进这条提交里，GitHub 拿到推送之后，就查这个邮箱有没有绑定在某个账号上。绑了，这条提交就算那个账号的，头像亮着，贡献计入热力图。没绑，它不会猜，直接显示成一条「无主」的提交，灰色小人，不计数。</p>
+                <p>我那几个提交用的学校邮箱，是真实的我，但在 GitHub 的账本上，它不属于任何人。</p>
+                <p>所以那几条提交就这么飘着。README、star 曲线、上下文压缩的文档，全在里面。</p>
+                <p>要知道 sling 是我十二天前刚开源的旗舰项目，博客里吹了一个月，结果仓库页面上有一小片提交，作者是个查无此人的灰色小人。</p>
+                <p>???</p>
+                <p>先说说这个邮箱是怎么混进去的，这个最冤。</p>
+                <p>我本地 git 的全局配置一直是我的 163 邮箱，其他仓库的提交全是好的。坏就坏在之前某次操作里，我临时用单次参数的方式把邮箱改成了学校邮箱，跑了一条提交，大概是当时想用校园身份显摆一下。</p>
+                <p>结果就是，全仓库四十三条提交，五条挂在学校邮箱上，剩下的全是 163。</p>
+                <p>35 条亮着，5 条是灰的。</p>
+                <p>更要命的是我顺手把其他仓库也查了一遍，pdf-merge，我的 PDF 合并小工具，仓库里唯一一条提交，初始提交，灰的。</p>
+                <p>一个仓库就一条提交，还偏偏就是它。</p>
+                <p>一个字，绝。</p>
+                <p>接下来是修复，这一段是全文最干的部分，想抄作业的朋友看仔细。</p>
+                <p>第一步，先确认问题范围。GitHub 有 API，把仓库的提交列表拉下来，每条提交里都有 author 字段，关联了账号就有 login，没关联就是空的。我跑了一遍，sling 五条空的，pdf-merge 一条空的，和我页面上看到的对上了。</p>
+                <p>第二步，重写历史。git 里改历史听起来吓人，其实有个现成的工具叫 filter-branch，它的 env-filter 可以对每一条提交执行一段脚本，把作者邮箱是学校邮箱的那几条，改成 163 邮箱。改动只碰邮箱和名字，提交的内容、时间、说明，一个字都不动。</p>
+                <p>这里有个细节值得说。重写历史之后，所有提交的指纹全变了，旧的提交 id 作废，本地和 GitHub 的历史从此对不上，再正常推送会被拒绝。这时候就得 force push，用改好的历史把远端整个覆盖掉。</p>
+                <p>第三步，清理。filter-branch 会把改写前的旧历史备份在本地的 refs/original 里，reflog 里也留着，我得把这些备份引用删掉，再让 git 把旧对象回收掉，本地才算真的干净。</p>
+                <p>第四步，验证。再跑一遍第一步的 API，这次所有提交的 author 字段都有了 login，全亮。</p>
+                <p>顺带一提，还有个一劳永逸的兜底，去 GitHub 设置里的邮箱页，把学校邮箱也添加进账号。这样以后哪条提交再带着它出去，GitHub 也认得出是我。十秒钟的事，我建议每个有多个邮箱的人都做一遍。</p>
+                <p>修完之后我盯着那片重新亮起来的提交看了一会儿，突然意识到一个问题。</p>
+                <p>这事儿如果发生在我开源 sling 之前，我永远不会知道。</p>
+                <p>私有仓库的提交，我看都不看，灰色小人爱怎么灰怎么灰。是开源这个动作，把我的提交摆到了台面上，摆到了每个访客都能看见的地方，我这才被迫回头检查了一遍自己的门面。</p>
+                <p>开源有意思的地方就在这。它不只让别人看见你的代码，它逼着你用别人的眼光，把自己的东西重新看一遍。</p>
+                <p>而且这事儿不是我一个人的病。</p>
+                <p>我后来留意了一下，身边用学校邮箱提交、用公司邮箱提交、换了电脑忘了配邮箱的人，一抓一大把。有个朋友的仓库里躺了大半年的灰色提交，他自己都不知道。这些提交都真实存在，代码一行没少，只是在 GitHub 的账本上，它们不属于任何人。</p>
+                <p>你写的代码，和你被记住的代码，中间隔着一个邮箱。</p>
+                <p>这话听着有点玄，拆开特别朴素。git 是本地工具，它不认识 GitHub；GitHub 是账本，它只认邮箱。你俩再熟，中间那道登记没做，功劳簿上就没有你的名字。</p>
+                <p>想想还挺逗的，我们写代码的人天天讲幂等、讲数据一致性，结果自己的贡献记录，因为一个邮箱没绑，悄悄漏记了半年。</p>
+                <p>老规矩，仓库在 github.com/lywlywlywlywlyw/sling，现在整整齐齐四十三条提交，条条亮着。要是我这篇帮你找回了哪几条灰色的提交，记得回来吱一声。</p>
+                <p>如果你也有仓库，现在就可以去翻一眼，看看有没有灰色小人。有的话，按这篇的步骤修，或者把仓库邮箱加进 GitHub 账号，两分钟的事。</p>
+                <p>你的每一行代码，都值得被记在你名下。</p>
+                <p>我们，下篇再见。</p>
+
+          </div>
+
+          <div class="lang-en">
+
+                <p>So here's the story.</p>
+                <p>A few nights ago I was doing my usual README housekeeping on sling, added a star-history chart, pushed it, and then clicked into the repo page to admire my own work for a second.</p>
+                <p>That's when I noticed a few commits with grey avatars.</p>
+                <p>Not some other avatar — the grey placeholder figure you get when there is no avatar at all, and the author line didn't show my ID either, just a string of unfamiliar characters.</p>
+                <p>I froze.</p>
+                <p>My repository. My commits. How are they not mine?</p>
+                <p>I clicked one open. The author email on those commits started with yl889. It's my university email. It really is mine — but GitHub has no idea who that is.</p>
+                <p>First, some background on how GitHub recognizes people.</p>
+                <p>A lot of people assume GitHub identifies you by username. It doesn't. Every time you commit locally, git writes an email address into that commit. When the push arrives, GitHub checks whether that email is bound to some account. If it is, the commit counts as yours — avatar lit up, contribution added to the graph. If it isn't, GitHub doesn't guess. It just shows an unowned commit: grey figure, zero credit.</p>
+                <p>The university email on those commits belongs to the real me. But in GitHub's ledger, it belongs to no one.</p>
+                <p>So those commits just floated there, unclaimed. The README, the star chart, the context-compaction docs — all of it inside.</p>
+                <p>Keep in mind, sling is my flagship project, open-sourced twelve days earlier, hyped in my blog for a month. And on the repo page sat a little patch of commits authored by a grey figure who does not exist.</p>
+                <p>???</p>
+                <p>Now, how did that email even get in there? This part is the most infuriating.</p>
+                <p>My global git config has always been my 163 email, and every other repo was fine. The damage came from some earlier operation where I overrode the email for a single commit with a one-off flag, probably feeling like showing off my campus identity at the time.</p>
+                <p>Net result: forty-three commits in the whole repo, five on the university email, the rest on 163.</p>
+                <p>Thirty-five lit up. Five were grey.</p>
+                <p>Worse, I checked my other repos too. pdf-merge, my little PDF merge tool, has exactly one commit in the whole repo — the initial commit. Grey.</p>
+                <p>One commit in the entire repository, and of course it's that one.</p>
+                <p>One word: unbelievable.</p>
+                <p>Next comes the fix. This is the driest part of the post, so if you're here for homework, read closely.</p>
+                <p>Step one, confirm the blast radius. GitHub has an API. Pull the commit list for a repo, and every commit carries an author field — if it's linked to an account there's a login, if not it's empty. I ran it: five empty ones on sling, one on pdf-merge, matching what I saw on the pages.</p>
+                <p>Step two, rewrite history. Changing git history sounds scary, but there's a ready-made tool called filter-branch. Its env-filter runs a small script against every commit and rewrites the author email of the offending ones — the university email — into the 163 email. Only the email and name change; the content, timestamps and messages stay untouched.</p>
+                <p>Here's a detail worth knowing. Once history is rewritten, every commit's fingerprint changes. The old commit ids are dead, local and remote histories no longer line up, and a normal push gets rejected. That's when you need a force push — overwriting the remote entirely with the corrected history.</p>
+                <p>Step three, clean up. filter-branch keeps a backup of the pre-rewrite history in local refs/original, and the reflog holds copies too. I had to delete those backup refs and let git garbage-collect the old objects before local was actually clean.</p>
+                <p>Step four, verify. Run the API check from step one again — this time every commit's author field has a login. All lit.</p>
+                <p>By the way, there's a permanent safety net: go to the email settings on GitHub and add the university email to your account. From then on, any commit that sneaks out with that address still gets recognized as mine. Ten seconds of work, and I'd recommend it to anyone with more than one email.</p>
+                <p>After the fix I stared at that patch of relit commits for a while, and then it hit me.</p>
+                <p>If this had happened before I open-sourced sling, I would never have known.</p>
+                <p>Private repo commits — I never look. Let the grey figure stay grey. It was the act of open-sourcing that put my commits on display, in front of every visitor, that forced me to go back and inspect my own storefront.</p>
+                <p>That's the interesting part of open source. It doesn't just let other people see your code. It forces you to see your own stuff through someone else's eyes.</p>
+                <p>And this isn't just my disease.</p>
+                <p>I started paying attention afterward: people committing with a school email, a work email, or forgetting to configure an email after switching machines — everywhere. One friend had half a year of grey commits sitting in his repo without him knowing. Those commits are all real, not a line of code missing — they just belong to no one in GitHub's ledger.</p>
+                <p>Between the code you wrote and the code you're remembered for, there's an email.</p>
+                <p>That sounds mystical, but it's very plain when you take it apart. git is a local tool; it doesn't know GitHub. GitHub is a ledger; it only knows emails. No matter how well you two get along, skip the registration step and the honor roll won't have your name.</p>
+                <p>Pretty funny, right? We're the people who lecture others about idempotency and data consistency, and our own contribution records went silently unrecorded for half a year over one unbound email.</p>
+                <p>Old rule: the repo is at github.com/lywlywlywlywlyw/sling, all forty-three commits lined up and lit. If this post helped you recover a few grey ones, come back and leave a comment.</p>
+                <p>If you have any repo, go take a look right now and see if any grey figures are hiding in there. If there are, follow the steps in this post, or just add that email to your GitHub account. Two minutes.</p>
+                <p>Every line of code you write deserves to be recorded under your name.</p>
+                <p>See you in the next one.</p>
+
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  
+
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../sling-opensource/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">我把 sling 开源了</span><span class="lang-en">I Open-Sourced sling</span></span>
+          </a>
+          <span class="post-nav__spacer"></span>
+          <a class="post-nav__item post-nav__next" href="../ai-recipe-generator/">
+            <span class="post-nav__dir"><span class="lang-zh">下一篇 →</span><span class="lang-en">Next →</span></span>
+            <span class="post-nav__title"><span class="lang-zh">我给冰箱做了个 AI 菜谱，然后发现不能信模型</span><span class="lang-en">I Built an AI Recipe App, Then Learned Not to Trust the Model</span></span>
+          </a>
+        </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
