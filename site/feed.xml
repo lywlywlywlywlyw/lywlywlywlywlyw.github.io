@@ -5,8 +5,15 @@
     <link>https://lywlywlywlywlyw.github.io/blog/</link>
     <description>刘一苇的技术博客：Agent Harness、Python 工程链与踩坑实录。</description>
     <language>zh-CN</language>
-    <lastBuildDate>2026-12-31T16:40:00+08:00</lastBuildDate>
+    <lastBuildDate>2027-01-01T23:00:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>给朋友的 Linux 基础命令清单，20 个，按上服务器的顺序排的</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/linux-daily-commands/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/linux-daily-commands/</guid>
+      <pubDate>2027-01-01T23:00:00+08:00</pubDate>
+      <description>买完云服务器 ssh 上去，光标一闪一闪不知道敲什么。这篇不按字母序，按你上服务器之后会遇到的顺序排，每条都带能直接复制的例子，跟着敲一遍，一小时，不慌。</description>
+    </item>
     <item>
       <title>我的开源项目里，有几个查无此人的提交</title>
       <link>https://lywlywlywlywlyw.github.io/blog/unlinked-commits/</link>
