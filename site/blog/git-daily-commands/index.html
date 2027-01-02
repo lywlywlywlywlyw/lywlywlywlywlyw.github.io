@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>git 常用操作 · 刘一苇</title>
+  <meta name="description" content="上一篇写了 Linux 命令，朋友追问 git。这篇把 git 的日常操作按你实际会踩到的顺序铺开，从配身份到 revert，从 stash 到 reflog，二十来个命令，每条都是踩过坑之后的版本。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/blog/git-daily-commands/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="git 常用操作 / Git Commands I Actually Use">
+  <meta property="og:description" content="上一篇写了 Linux 命令，朋友追问 git。这篇把 git 的日常操作按你实际会踩到的顺序铺开，从配身份到 revert，从 stash 到 reflog，二十来个命令，每条都是踩过坑之后的版本。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/blog/git-daily-commands/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+    /* inline command highlighting */
+    .prose p code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      color: #4de8ff;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 5px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .prose p code.lang-flag {
+      color: #ffd166;
+      background: rgba(255, 209, 102, 0.08);
+      border-color: rgba(255, 209, 102, 0.25);
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "git 常用操作",
+  "alternativeHeadline": "Git Commands I Actually Use",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "上一篇写了 Linux 命令，朋友追问 git。这篇把 git 的日常操作按你实际会踩到的顺序铺开，从配身份到 revert，从 stash 到 reflog，二十来个命令，每条都是踩过坑之后的版本。",
+  "url": "https://lywlywlywlywlyw.github.io/blog/git-daily-commands/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/blog/git-daily-commands/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "git, version control, GitHub, revert, reflog"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="git 常用操作 · 刘一苇" data-title-en="Git Commands I Actually Use · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        Blog · 2027-01-02
+      </p>
+      <h1>
+        <span class="lang-zh">git 常用操作</span>
+        <span class="lang-en">Git Commands I Actually Use</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">上一篇写了 Linux 命令，朋友追问 git。这篇把 git 的日常操作按你实际会踩到的顺序铺开，从配身份到 revert，从 stash 到 reflog，二十来个命令，每条都是踩过坑之后的版本。</span>
+        <span class="lang-en">After the Linux list, a friend asked: what about git? This one lays out daily git in the order you'll actually trip over it — from setting your identity to revert, stash to reflog, twenty-odd commands, each learned the hard way.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+
+                <p>事情是这样的。</p>
+                <p>昨天写了篇 Linux 基础命令清单，发出去之后有个朋友在后台问我，命令会了，那 git 呢。</p>
+                <p>他说得对，git 才是真正的重灾区。</p>
+                <p>而且写 git 我是有私心的。前几天我刚刚亲身经历了一场 git 救援，把仓库里五条「查无此人的提交」用 filter-<code>branch</code> 重写历史找回来，那篇《我的开源项目里，有几个查无此人的提交》写的就是这事。写完那篇我就发现，git 的日常操作和 git 的救命操作，中间差着一整个认知断层，值得单独铺开讲一次。</p>
+                <p>老规矩，不按手册顺序，按「你实际会踩到的顺序」来。每条都给能直接复制的命令。</p>
+                <p>第一步，让 git 知道你是谁。</p>
+                <p>装完 git 第一件事不是 <code>clone</code>，是配身份。<code>git config --global user.name</code> 你的名字，<code>git config --global user.email</code> 你的邮箱。这两行决定了你以后每一条提交署的是谁的名。</p>
+                <p>我把这条放最前面是有血的教训的。上一篇那个灰色小人的故事，祸根就是邮箱。这里再补一句上篇没说的，如果你有多个邮箱（学校的、公司的、私人的），别纠结用哪个，全都去 GitHub 设置里绑上，一劳永逸。</p>
+                <p>然后是每天都在用的主循环。</p>
+                <p><code>git clone 仓库地址</code>，把远端整个拉下来。<code>git status</code>，看当前是什么状态，哪些文件改了、哪些还没暂存，我一天要敲几十次，对仓库状态有任何疑问，先 <code>status</code> 一下。<code>git add 文件名</code> 把改动放进暂存区，<code>git add .</code> 全部放进去。<code>git commit -m "说明"</code>，把暂存区的内容打包成一条提交。<code>git push</code>，推上云端。</p>
+                <p>这五条是一个循环，<code>clone</code> 或者 <code>pull</code> 下来，改，<code>add</code>，<code>commit</code>，<code>push</code>。我上一篇说的「命令行的肌肉记忆」，git 这边就是这五条。</p>
+                <p>说到 <code>pull</code>，补一句。<code>git pull</code> 是「把远端新的拉下来合并」，多台电脑写同一份代码，每次开工前先 <code>pull</code>，能少掉一半莫名其妙的冲突。</p>
+                <p>然后是看历史。</p>
+                <p><code>git log</code> 看提交历史，一行一条。<code>git log --oneline</code> 紧凑版，只显示标题，我基本只用这个。<code>git show 提交号</code> 看某条提交具体改了什么。<code>git diff</code> 看工作区还没提交的改动，<code>commit</code> 之前 <code>diff</code> 一眼，是避免把调试代码推上线的最后防线。</p>
+                <p>分支，git 的核心玩法，但日常用其实很简单。</p>
+                <p><code>git branch</code> 看有哪些分支，<code>git branch 名字</code> 建一个新分支，<code>git switch 名字</code>（或者老一点的写法 <code>git checkout 名字</code>）切过去。<code>git switch -c 名字</code>，建分支并直接切过去，一步到位。</p>
+                <p>什么场景用分支呢。你要动手改一个大东西，怕改砸了影响能用的版本，开个分支在里面折腾，折腾好了 <code>git merge 名字</code> 合回主分支，没折腾好直接删掉分支，主分支毫发无损。</p>
+                <p><code>git branch -d 名字</code> 删分支，<code>git merge 名字</code> 合并分支。合并时两个人改了同一个地方，git 会让你手动解决冲突，把 &lt;&lt;&lt;&lt;&lt;&lt;&lt; 那几行标记删掉留下正确的代码，再 <code>add</code>、<code>commit</code>。第一次见冲突会慌，见三次就麻木了，这是必经之路。</p>
+                <p>撤销，这是 git 最值钱也最容易吓到人的部分。</p>
+                <p>改坏了还没 <code>add</code>，<code>git checkout -- 文件名</code>（新写法 <code>git restore</code> 文件名），工作区恢复原样。</p>
+                <p>已经 <code>add</code> 还没 <code>commit</code>，<code>git restore --staged 文件名</code>，把它从暂存区拿回来。</p>
+                <p>已经 <code>commit</code> 还没 <code>push</code>，<code>git reset --soft HEAD^</code>，撤回这条提交，代码还在。</p>
+                <p>已经 <code>push</code> 了想撤，<code>git revert 提交号</code>，它会生成一条「反向提交」把改动抵消掉。重点来了，已经推到远端的提交，永远用 <code>revert</code> 而不是 <code>reset</code>。<code>revert</code> 是加一条新记录抵消它，历史是往前走的；<code>reset</code> 是把历史抹掉，一抹远端就和本地分叉了，就得 force <code>push</code>，就得面对所有 <code>clone</code> 过这份代码的人的怒火。</p>
+                <p>我在 UNLINKED 那篇里 force <code>push</code> 过一次，那是因为重写了邮箱这种不得不整条重写的场景。日常撤销，<code>revert</code>，没有商量。</p>
+                <p>然后是救命三件套。</p>
+                <p><code>git stash</code>，手头改了一半，突然要切分支修个急事，又不想提交半成品，<code>git stash</code> 把改动暂时收进抽屉，修完急事回来 <code>git stash pop</code>，改动原样还给你。</p>
+                <p><code>git reflog</code>，所有 HEAD 移动过的位置全都有记录，包括被你 <code>reset</code> 掉的提交。git 里几乎没有真正丢失的东西，你以为删掉的提交，reflog 里都能找到它的提交号，<code>git reset --hard 那个号</code> 就能回去。我第一次知道这个命令的时候，整个人是震惊的，之前那些以为丢了的代码原来都在。</p>
+                <p>.<code>gitignore</code>，写在这个文件里的路径，git 会当它不存在。日志、构建产物、<code>.env</code> 这种带密钥的，统统写进去。而且要在第一次 <code>commit</code> 之前就写，因为已经提交过的文件，<code>gitignore</code> 管不了，得先 <code>git rm --cached 文件名</code> 把它从追踪里摘掉。顺序错了再补，会多很多麻烦。</p>
+                <p>最后是两个 config 层面的小设置。</p>
+                <p><code>git config --global init.defaultBranch main</code>，新仓库默认分支叫 main，别再让 master 和 main 混着用。<code>git config --global pull.rebase true</code> 或者 false，看你团队习惯，配置了 <code>pull</code> 就不会每次都警告你。</p>
+                <p>好了，数了数，又二十来个。</p>
+                <p>最后照例说点虚的。</p>
+                <p>我发现 git 和上一篇的 Linux 命令有个本质区别。Linux 命令学不会，大不了查手册，而 git 学不会的代价，是你的代码历史变成一团浆糊，谁也说不清哪次改动是谁干的、能不能撤、敢不敢撤。</p>
+                <p>我之前一直觉得 git 难，是因为它把两件事缝在一起了。一层是「记录改动」，很简单，<code>add</code> 和 <code>commit</code> 而已；另一层是「多人协作下的分支与远端」，这才是一切恐惧的来源。分开了看，每一层都不难，合在一起背，当然乱。</p>
+                <p>所以别背。把 <code>add/commit/push</code> 这五条循环敲熟，其他的，等真的遇到那个场景再回来查这篇。git 这个东西，用到什么查什么，一个月就全齐了。</p>
+                <p>以上，既然看到这里了，如果这篇对你有点用，欢迎去给 sling 点个 star，github.com/lywlywlywlywlyw/sling，仓库里每个 <code>commit</code> 都是这篇里这些命令敲出来的。</p>
+                <p>要是你也被 git 冲突或者 <code>reset</code> 吓过，把这篇转给还在害怕的那个朋友吧。</p>
+                <p>我们，下篇再见。</p>
+          </div>
+
+          <div class="lang-en">
+
+                <p>Here's how it went.</p>
+                <p>Yesterday I published a list of basic Linux commands, and afterwards a friend asked me in the comments: okay, I know the commands, but what about git?</p>
+                <p>He's right. Git is where people really get wrecked.</p>
+                <p>And I have a personal reason for writing about git. A few days ago I went through a git rescue first-hand, rewriting history with filter-<code>branch</code> to bring back five commits whose author "did not exist" — that's the piece "My open-source project had commits from people who don't exist". Writing it made me realize there is a whole cognitive gap between git's daily operations and git's life-saving operations, worth spelling out on its own.</p>
+                <p>As usual, not in manual order, but in the order you'll actually run into them. Every command can be copied straight out.</p>
+                <p>Step one, let git know who you are.</p>
+                <p>After installing git, the first thing to do isn't <code>clone</code>, it's setting your identity. <code>git config --global user.name</code> your name, <code>git config --global user.email</code> your email. These two lines decide who signs every <code>commit</code> you ever make.</p>
+                <p>I put this one first because of a lesson written in blood. That gray avatar story from the last post? The root cause was the email. One more thing the last post didn't say: if you have multiple emails (school, work, personal), don't agonize over which one to use — bind all of them in GitHub settings and be done with it.</p>
+                <p>Then comes the main loop you use every single day.</p>
+                <p><code>git clone the repo URL</code> pulls the whole remote down. <code>git status</code> shows what state things are in — which files changed, which aren't staged yet. I type it dozens of times a day; whenever in doubt about the repo, run <code>status</code> first. <code>git add filename</code> puts a change into the staging area, <code>git add .</code> puts everything in. <code>git commit -m "message"</code> packs the staged content into one <code>commit</code>. <code>git push</code> sends it to the cloud.</p>
+                <p>These five form a loop: <code>clone</code> or <code>pull</code>, change, <code>add</code>, <code>commit</code>, <code>push</code>. The "muscle memory" I mentioned in the last post — for git it's exactly these five.</p>
+                <p>One more word on <code>pull</code>. <code>git pull</code> means "fetch what's new on the remote and <code>merge</code> it". If you write the same code from several machines, <code>pull</code> before you start each session and half the inexplicable conflicts disappear.</p>
+                <p>Then, reading history.</p>
+                <p><code>git log</code> shows the <code>commit</code> history. <code>git log --oneline</code> is the compact version, titles only, and it's the one I basically always use. <code>git show hash</code> shows exactly what a given <code>commit</code> changed. <code>git diff</code> shows uncommitted changes in the working tree; a quick <code>diff</code> before committing is the last line of defense against pushing debug code to production.</p>
+                <p>Branches are git's core trick, but day to day they're simple.</p>
+                <p><code>git branch</code> lists branches, <code>git branch name</code> creates one, <code>git switch name</code> (or the older <code>git checkout name</code>) switches to it. <code>git switch -c name</code> creates a <code>branch</code> and switches to it in one step.</p>
+                <p>When do you use a <code>branch</code>? When you're about to change something big and are afraid of breaking the working version: open a <code>branch</code>, mess around in it, and if it works out, <code>git merge name</code> merges it back into the main <code>branch</code>; if it doesn't, delete the <code>branch</code> and the main <code>branch</code> is untouched.</p>
+                <p><code>git branch -d name</code> deletes a <code>branch</code>, <code>git merge name</code> merges one. If two people changed the same place, git makes you resolve the conflict by hand: delete the &lt;&lt;&lt;&lt;&lt;&lt;&lt; marker lines, keep the correct code, then <code>add</code> and <code>commit</code>. The first conflict is scary. By the third you're numb. It's a rite of passage.</p>
+                <p>Undoing things: the most valuable and the most frightening part of git.</p>
+                <p>Broke something and haven't added yet: <code>git checkout -- filename</code> (new form <code>git restore</code> filename) restores the working tree.</p>
+                <p>Added but not committed: <code>git restore --staged filename</code> takes it back out of the staging area.</p>
+                <p>Committed but not pushed: <code>git reset --soft HEAD^</code> undoes the <code>commit</code>, code still there.</p>
+                <p>Pushed and want to take it back: <code>git revert hash</code> generates a "reverse <code>commit</code>" that cancels the change. Key point: for anything already pushed, always <code>revert</code>, never <code>reset</code>. Revert adds a new record that cancels it — history moves forward. Reset erases history — and once the remote has diverged from your local copy, you're forced to force <code>push</code> and face the fury of everyone who ever cloned this code.</p>
+                <p>I force pushed once in the UNLINKED piece, but that was rewriting emails, a case where the whole history had to be rewritten. Everyday undo: <code>revert</code>. No negotiation.</p>
+                <p>Then the three life-savers.</p>
+                <p><code>git stash</code>: you're halfway through a change, suddenly need to <code>switch</code> branches for something urgent, and don't want to <code>commit</code> a half-finished mess — <code>git stash</code> tucks the changes into a drawer, and when the emergency is over, <code>git stash pop</code> hands them back exactly as they were.</p>
+                <p><code>git reflog</code>: every position HEAD has ever been at is recorded, including commits you <code>reset</code> away. Almost nothing is truly lost in git. The <code>commit</code> you thought you deleted still has its hash in the reflog, and <code>git reset --hard that-hash</code> takes you back. When I first learned this command I was stunned — all that code I thought was gone had been there all along.</p>
+                <p>.<code>gitignore</code>: paths listed in this file simply don't exist as far as git is concerned. Logs, build artifacts, <code>.env</code> files with secrets in them — all go in. And write it before the first <code>commit</code>, because for files already committed, <code>gitignore</code> is powerless; you'd need <code>git rm --cached filename</code> to untrack them first. Getting the order wrong means a lot of extra pain.</p>
+                <p>Finally, two small config-level settings.</p>
+                <p><code>git config --global init.defaultBranch main</code> makes new repositories default to a <code>branch</code> called main, so you stop mixing master and main. <code>git config --global pull.rebase true</code> or false, whatever your team prefers; once it's set, <code>pull</code> stops warning you every time.</p>
+                <p>That's it. Counted them up — twenty-odd again.</p>
+                <p>As usual, a few abstract words to close.</p>
+                <p>I've noticed a fundamental difference between git and the Linux commands from the last post. If you can't remember a Linux command, the worst case is looking it up. If you can't handle git, the cost is that your code history turns into mush: nobody can tell who made which change, whether it can be undone, or whether anyone dares to.</p>
+                <p>I used to think git was hard because it stitches two things together. One layer is "recording changes" — simple, just <code>add</code> and <code>commit</code>. The other is "branches and remotes under multi-person collaboration" — and that's where all the fear comes from. Separately, each layer is easy. Memorized together, of course it's chaos.</p>
+                <p>So don't memorize. Get the five-command loop of <code>add/commit/push</code> into your fingers, and for everything else, come back and look it up when the situation actually appears. Git is something you learn by looking things up as needed — a month and you'll have it all.</p>
+                <p>That's all. Since you've read this far, if the piece helped, go give sling a star: github.com/lywlywlywlywlyw/sling. Every <code>commit</code> in that repo was typed out with the commands in this piece.</p>
+                <p>If conflicts or <code>reset</code> have ever scared you too, send this to the friend who's still afraid.</p>
+                <p>See you in the next one.</p>
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  
+
+        <nav class="post-nav" aria-label="文章导航 / Post navigation">
+          <a class="post-nav__item post-nav__prev" href="../linux-daily-commands/">
+            <span class="post-nav__dir"><span class="lang-zh">← 上一篇</span><span class="lang-en">← Previous</span></span>
+            <span class="post-nav__title"><span class="lang-zh">给朋友的 Linux 基础命令清单，20 个，按上服务器的顺序排的</span><span class="lang-en">20 Linux Commands I Actually Use, in the Order You'll Meet Them</span></span>
+          </a>
+          <span class="post-nav__spacer"></span>
+          
+        </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

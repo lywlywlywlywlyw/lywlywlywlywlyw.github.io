@@ -5,8 +5,15 @@
     <link>https://lywlywlywlywlyw.github.io/blog/</link>
     <description>刘一苇的技术博客：Agent Harness、Python 工程链与踩坑实录。</description>
     <language>zh-CN</language>
-    <lastBuildDate>2027-01-01T23:00:00+08:00</lastBuildDate>
+    <lastBuildDate>2027-01-02T23:00:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>git 常用操作</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/git-daily-commands/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/git-daily-commands/</guid>
+      <pubDate>2027-01-02T23:00:00+08:00</pubDate>
+      <description>上一篇写了 Linux 命令，朋友追问 git。这篇把 git 的日常操作按你实际会踩到的顺序铺开，从配身份到 revert，从 stash 到 reflog，二十来个命令，每条都是踩过坑之后的版本。</description>
+    </item>
     <item>
       <title>给朋友的 Linux 基础命令清单，20 个，按上服务器的顺序排的</title>
       <link>https://lywlywlywlywlyw.github.io/blog/linux-daily-commands/</link>
