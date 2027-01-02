@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>概念小抄 · 刘一苇</title>
+  <meta name="description" content="写博客时反复要解释的核心概念，各写一页短文一次说清，正文里直接链过来。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/concepts/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="概念小抄 / Concept Notes">
+  <meta property="og:description" content="写博客时反复要解释的核心概念，各写一页短文一次说清，正文里直接链过来。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/concepts/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <style>
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 1.5em 0;
+    }
+    .concept-card {
+      display: block;
+      border: 1px solid #2d4152;
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: inherit;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .concept-card:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: rgba(0, 240, 255, 0.05);
+      transform: translateY(-2px);
+    }
+    .concept-card__type {
+      display: inline-block;
+      font-size: 0.72em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd166;
+      margin-bottom: 0.5em;
+    }
+    .concept-card h3 {
+      margin: 0 0 0.5em;
+      font-size: 1.05em;
+    }
+    .concept-card p {
+      margin: 0;
+      font-size: 0.88em;
+      opacity: 0.75;
+      line-height: 1.6;
+    }
+  </style>
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "headline": "概念小抄",
+  "alternativeHeadline": "Concept Notes",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "写博客时反复要解释的核心概念，各写一页短文一次说清，正文里直接链过来。",
+  "url": "https://lywlywlywlywlyw.github.io/concepts/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/concepts/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent harness, concepts"
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="概念小抄 · 刘一苇" data-title-en="Concept Notes · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        概念 · Concept Notes
+      </p>
+      <h1>
+        <span class="lang-zh">概念小抄</span>
+        <span class="lang-en">Concept Notes</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">写博客时反复要解释的核心概念，各写一页短文一次说清，正文里直接链过来。</span>
+        <span class="lang-en">Core concepts my posts keep re-explaining, one short page each, linked from the posts themselves.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+          <div class="section-body">
+
+          <div class="lang-zh">
+
+                <p>写博客时反复要解释的核心概念，各写一页短文一次说清，正文里直接链过来。</p>
+
+          </div>
+
+          <div class="lang-en">
+
+                <p>Core concepts my posts keep re-explaining, one short page each, linked from the posts themselves.</p>
+
+          </div>
+
+          <div class="concept-grid">
+              <a class="concept-card" href="agent-harness/">
+                <span class="concept-card__type">核心概念</span>
+                <h3><span class="lang-zh">Harness（智能体骨架）</span><span class="lang-en">Agent Harness</span></h3>
+                <p><span class="lang-zh">包在模型外面的那层工程骨架：主循环、工具清单、权限检查、会话状态。</span><span class="lang-en">The engineering skeleton wrapped around a model: main loop, tool list, permission checks, session state.</span></p>
+              </a>
+              <a class="concept-card" href="agent-loop/">
+                <span class="concept-card__type">核心概念</span>
+                <h3><span class="lang-zh">Agent Loop（智能体循环）</span><span class="lang-en">Agent Loop</span></h3>
+                <p><span class="lang-zh">harness 的心脏：发消息、调工具、塞回结果、再问模型，直到它说做完。</span><span class="lang-en">The heart of the harness: message, tool call, feed result back, ask again — until it says done.</span></p>
+              </a>
+              <a class="concept-card" href="context-compaction/">
+                <span class="concept-card__type">核心概念</span>
+                <h3><span class="lang-zh">上下文压缩</span><span class="lang-en">Context Compaction</span></h3>
+                <p><span class="lang-zh">撞顶之前主动整理：结论留下，过程扔掉，长会话才能跑完。</span><span class="lang-en">Tidy up before the ceiling: keep conclusions, drop process, so long sessions can finish.</span></p>
+              </a>
+              <a class="concept-card" href="permission-tiers/">
+                <span class="concept-card__type">核心概念</span>
+                <h3><span class="lang-zh">权限分层</span><span class="lang-en">Permission Tiers</span></h3>
+                <p><span class="lang-zh">只读放行、可恢复的记日志、后果外溢的问人、灾难级的默认拒绝。</span><span class="lang-en">Reads pass, recoverable writes get logged, outward effects ask a human, disasters are denied.</span></p>
+              </a>
+              <a class="concept-card" href="multi-agent/">
+                <span class="concept-card__type">进阶概念</span>
+                <h3><span class="lang-zh">多智能体</span><span class="lang-en">Multi-Agent</span></h3>
+                <p><span class="lang-zh">主智能体拆任务，子智能体各带独立上下文去干，换隔离也换协调成本。</span><span class="lang-en">A lead splits tasks; sub-agents work with isolated contexts — isolation bought with coordination.</span></p>
+              </a>
+          </div>
+
+        <p class="post-backlinks">
+          <a href="../blog/"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

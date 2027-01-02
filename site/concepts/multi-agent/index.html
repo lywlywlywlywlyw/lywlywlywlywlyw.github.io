@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多智能体 · 刘一苇</title>
+  <meta name="description" content="多智能体指一个主智能体把任务拆给多个子智能体并行去干，各自有独立的上下文窗口，干完把结果汇报回来。主智能体像项目经理，子智能体像一次性的专项工人。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/concepts/multi-agent/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="多智能体">
+  <meta property="og:description" content="多智能体指一个主智能体把任务拆给多个子智能体并行去干，各自有独立的上下文窗口，干完把结果汇报回来。主智能体像项目经理，子智能体像一次性的专项工人。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/concepts/multi-agent/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    .concept__related-title {
+      font-weight: 600;
+      color: #00f0ff;
+      margin-top: 2em;
+      letter-spacing: 0.02em;
+    }
+    .prose p a { color: #4de8ff; }
+  </style>
+
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "headline": "多智能体",
+  "alternativeHeadline": "Multi-Agent",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "多智能体指一个主智能体把任务拆给多个子智能体并行去干，各自有独立的上下文窗口，干完把结果汇报回来。主智能体像项目经理，子智能体像一次性的专项工人。",
+  "url": "https://lywlywlywlywlyw.github.io/concepts/multi-agent/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/concepts/multi-agent/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent harness, AI agent, 进阶概念
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="多智能体 · 刘一苇" data-title-en="Multi-Agent · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../concepts/">
+          <span class="lang-zh">概念小抄</span>
+          <span class="lang-en">Concepts</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        进阶概念 · Concepts
+      </p>
+      <h1>
+        <span class="lang-zh">多智能体</span>
+        <span class="lang-en">Multi-Agent</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">多智能体指一个主智能体把任务拆给多个子智能体并行去干，各自有独立的上下文窗口，干完把结果汇报回来。主智能体像项目经理，子智能体像一次性的专项工人。</span>
+        <span class="lang-en">Multi-agent means a lead agent splits a task across several sub-agents running in parallel, each with its own context window, reporting results back. The lead is a project manager; the sub-agents are disposable specialists.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+
+                <p>多智能体指一个主智能体把任务拆给多个子智能体并行去干，各自有独立的上下文窗口，干完把结果汇报回来。主智能体像项目经理，子智能体像一次性的专项工人。</p>
+                <p>它最大的收益是上下文隔离：每个子任务的中间过程（几千行的文件读取、一堆报错重试）留在子智能体自己的窗口里，主智能体只拿到结论，自己的上下文保持干净。代价是协调成本，任务怎么拆、结果怎么验、子智能体卡死了怎么办，都是新的工程问题。</p>
+                <p>我对它的态度写在《多智能体不是万能药》相关的几篇里：先确认单智能体 + 好工具确实不够用，再上多智能体。多数场景下，一个干净的 agent loop 加一个会压缩上下文的 harness，比三个互相传话的智能体靠谱。</p>
+
+            <p class="concept__related-title">相关文章</p>
+                <p><a href="../blog/built-my-own-claude-code/">我给自己写了个 Claude Code</a></p>
+                <p><a href="../blog/harness-is-a-for-loop/">harness 的本质是个 for 循环</a></p>
+                <p><a href="../blog/sling-guide/">sling 实践指南</a></p>
+
+          </div>
+
+          <div class="lang-en">
+
+                <p>Multi-agent means a lead agent splits a task across several sub-agents running in parallel, each with its own context window, reporting results back. The lead is a project manager; the sub-agents are disposable specialists.</p>
+                <p>The biggest win is context isolation: each subtask's mess (thousands of lines of file reads, retries and errors) stays inside the sub-agent's window, and the lead only receives conclusions, keeping its own context clean. The cost is coordination: how to split the task, how to verify results, what to do when a sub-agent hangs — all new engineering problems.</p>
+                <p>My take, written across the posts tagged below: confirm that a single agent with good tools genuinely isn't enough before reaching for multi-agent. In most cases one clean agent loop plus a harness that compacts context beats three agents relaying messages to each other.</p>
+
+            <p class="concept__related-title">Related posts</p>
+                <p><a href="../blog/built-my-own-claude-code/">I built my own Claude Code</a></p>
+                <p><a href="../blog/harness-is-a-for-loop/">harness is a for loop</a></p>
+                <p><a href="../blog/sling-guide/">sling guide</a></p>
+
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 全部概念</span><span class="lang-en">← All concepts</span></a>
+          ·
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

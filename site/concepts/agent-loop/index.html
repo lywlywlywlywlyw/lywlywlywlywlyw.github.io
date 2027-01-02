@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Loop（智能体循环） · 刘一苇</title>
+  <meta name="description" content="Agent loop 是 harness 的心脏，一段不长的循环代码：把用户的话发给模型，模型说要用某个工具，就执行那个工具，把结果塞回对话，再问模型下一步，如此往复，直到模型说「做完了」为止。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/concepts/agent-loop/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agent Loop（智能体循环）">
+  <meta property="og:description" content="Agent loop 是 harness 的心脏，一段不长的循环代码：把用户的话发给模型，模型说要用某个工具，就执行那个工具，把结果塞回对话，再问模型下一步，如此往复，直到模型说「做完了」为止。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/concepts/agent-loop/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    .concept__related-title {
+      font-weight: 600;
+      color: #00f0ff;
+      margin-top: 2em;
+      letter-spacing: 0.02em;
+    }
+    .prose p a { color: #4de8ff; }
+  </style>
+
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "headline": "Agent Loop（智能体循环）",
+  "alternativeHeadline": "Agent Loop",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "Agent loop 是 harness 的心脏，一段不长的循环代码：把用户的话发给模型，模型说要用某个工具，就执行那个工具，把结果塞回对话，再问模型下一步，如此往复，直到模型说「做完了」为止。",
+  "url": "https://lywlywlywlywlyw.github.io/concepts/agent-loop/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/concepts/agent-loop/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent harness, AI agent, 核心概念
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="Agent Loop（智能体循环） · 刘一苇" data-title-en="Agent Loop · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../concepts/">
+          <span class="lang-zh">概念小抄</span>
+          <span class="lang-en">Concepts</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        核心概念 · Concepts
+      </p>
+      <h1>
+        <span class="lang-zh">Agent Loop（智能体循环）</span>
+        <span class="lang-en">Agent Loop</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">Agent loop 是 harness 的心脏，一段不长的循环代码：把用户的话发给模型，模型说要用某个工具，就执行那个工具，把结果塞回对话，再问模型下一步，如此往复，直到模型说「做完了」为止。</span>
+        <span class="lang-en">The agent loop is the heart of the harness — a short piece of looping code: send the user's message to the model; when the model asks for a tool, run it, feed the result back into the conversation, ask the model what's next, and repeat until the model says "done".</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+
+                <p>Agent loop 是 harness 的心脏，一段不长的循环代码：把用户的话发给模型，模型说要用某个工具，就执行那个工具，把结果塞回对话，再问模型下一步，如此往复，直到模型说「做完了」为止。</p>
+                <p>它看着简单，几乎所有的复杂性都长在它身上。权限检查是插在「执行工具」这一步前面的，上下文压缩是插在「把历史发给模型」这一步前面的，多智能体是把这个循环嵌套起来跑。所以我的说法是，harness 的本质是个 for 循环，别被外面的东西吓住。</p>
+                <p>第一次理解它，最直接的办法是自己写一个：三十行 Python，一个 openai 兼容接口，一个能读文件的工具函数，就够跑起来了。</p>
+
+            <p class="concept__related-title">相关文章</p>
+                <p><a href="../blog/harness-is-a-for-loop/">harness 的本质是个 for 循环</a></p>
+                <p><a href="../blog/built-my-own-claude-code/">我给自己写了个 Claude Code</a></p>
+                <p><a href="../blog/sling-guide/">sling 实践指南</a></p>
+
+          </div>
+
+          <div class="lang-en">
+
+                <p>The agent loop is the heart of the harness — a short piece of looping code: send the user's message to the model; when the model asks for a tool, run it, feed the result back into the conversation, ask the model what's next, and repeat until the model says "done".</p>
+                <p>It looks trivial, but almost all the complexity grows on it. Permission checks sit just before "run the tool"; context compaction sits just before "send history to the model"; multi-agent setups nest this loop inside itself. That's why I keep saying the essence of a harness is a for loop — don't be scared by the stuff wrapped around it.</p>
+                <p>The fastest way to internalize it is to write one: thirty lines of Python, one OpenAI-compatible endpoint, one tool function that reads a file — enough to run.</p>
+
+            <p class="concept__related-title">Related posts</p>
+                <p><a href="../blog/harness-is-a-for-loop/">harness is a for loop</a></p>
+                <p><a href="../blog/built-my-own-claude-code/">I built my own Claude Code</a></p>
+                <p><a href="../blog/sling-guide/">sling guide</a></p>
+
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 全部概念</span><span class="lang-en">← All concepts</span></a>
+          ·
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>

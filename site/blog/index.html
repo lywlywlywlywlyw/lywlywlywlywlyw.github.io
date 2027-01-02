@@ -44,6 +44,55 @@
 
   <!-- Blog-local styles: card list -->
   <style>
+    .concept-section__title {
+      font-size: 1.15em;
+      font-weight: 600;
+      margin: 1.8em 0 0.2em;
+      color: #e8f1f8;
+    }
+    .concept-section__lead {
+      margin: 0 0 1em;
+      font-size: 0.9em;
+      opacity: 0.7;
+    }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .concept-card {
+      display: block;
+      border: 1px solid #2d4152;
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: inherit;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .concept-card:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: rgba(0, 240, 255, 0.05);
+      transform: translateY(-2px);
+    }
+    .concept-card__type {
+      display: inline-block;
+      font-size: 0.72em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd166;
+      margin-bottom: 0.5em;
+    }
+    .concept-card h3 {
+      margin: 0 0 0.5em;
+      font-size: 1.05em;
+    }
+    .concept-card p {
+      margin: 0;
+      font-size: 0.88em;
+      opacity: 0.75;
+      line-height: 1.6;
+    }
     .blog-list {
       list-style: none;
       margin: 0;
@@ -224,6 +273,10 @@
         <a href="./" aria-current="page">
           <span class="lang-zh">博客</span>
           <span class="lang-en">Blog</span>
+        </a>
+        <a href="../concepts/">
+          <span class="lang-zh">概念小抄</span>
+          <span class="lang-en">Concepts</span>
         </a>
         <a href="../cv/">
           <span class="lang-zh">简历</span>
@@ -555,6 +608,49 @@
             </li>
 
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Concept notes ─────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body">
+          <p class="concept-section__title">
+            <span class="lang-zh">概念小抄</span>
+            <span class="lang-en">Concept Notes</span>
+          </p>
+          <p class="concept-section__lead">
+            <span class="lang-zh">文章里反复要解释的核心概念，各写一页短文一次说清。</span>
+            <span class="lang-en">Core concepts my posts keep re-explaining, one short page each.</span>
+          </p>
+          <div class="concept-grid">
+            <a class="concept-card" href="../concepts/agent-harness/">
+              <span class="concept-card__type">核心概念</span>
+              <h3><span class="lang-zh">Harness（智能体骨架）</span><span class="lang-en">Agent Harness</span></h3>
+              <p><span class="lang-zh">包在模型外面的那层工程骨架：主循环、工具清单、权限检查、会话状态。</span><span class="lang-en">The engineering skeleton wrapped around a model: main loop, tool list, permission checks, session state.</span></p>
+            </a>
+            <a class="concept-card" href="../concepts/agent-loop/">
+              <span class="concept-card__type">核心概念</span>
+              <h3><span class="lang-zh">Agent Loop（智能体循环）</span><span class="lang-en">Agent Loop</span></h3>
+              <p><span class="lang-zh">harness 的心脏：发消息、调工具、塞回结果、再问模型，直到它说做完。</span><span class="lang-en">The heart of the harness: message, tool call, feed result back, ask again — until it says done.</span></p>
+            </a>
+            <a class="concept-card" href="../concepts/context-compaction/">
+              <span class="concept-card__type">核心概念</span>
+              <h3><span class="lang-zh">上下文压缩</span><span class="lang-en">Context Compaction</span></h3>
+              <p><span class="lang-zh">撞顶之前主动整理：结论留下，过程扔掉，长会话才能跑完。</span><span class="lang-en">Tidy up before the ceiling: keep conclusions, drop process, so long sessions can finish.</span></p>
+            </a>
+            <a class="concept-card" href="../concepts/permission-tiers/">
+              <span class="concept-card__type">核心概念</span>
+              <h3><span class="lang-zh">权限分层</span><span class="lang-en">Permission Tiers</span></h3>
+              <p><span class="lang-zh">只读放行、可恢复的记日志、后果外溢的问人、灾难级的默认拒绝。</span><span class="lang-en">Reads pass, recoverable writes get logged, outward effects ask a human, disasters are denied.</span></p>
+            </a>
+            <a class="concept-card" href="../concepts/multi-agent/">
+              <span class="concept-card__type">进阶概念</span>
+              <h3><span class="lang-zh">多智能体</span><span class="lang-en">Multi-Agent</span></h3>
+              <p><span class="lang-zh">主智能体拆任务，子智能体各带独立上下文去干，换隔离也换协调成本。</span><span class="lang-en">A lead splits tasks; sub-agents work with isolated contexts — isolation bought with coordination.</span></p>
+            </a>
+          </div>
         </div>
       </div>
     </section>

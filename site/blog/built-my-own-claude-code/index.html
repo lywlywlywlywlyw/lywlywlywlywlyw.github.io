@@ -157,6 +157,10 @@
           <span class="lang-zh">博客</span>
           <span class="lang-en">Blog</span>
         </a>
+        <a href="../../concepts/">
+          <span class="lang-zh">概念小抄</span>
+          <span class="lang-en">Concepts</span>
+        </a>
         <a href="../../cv/">
           <span class="lang-zh">简历</span>
           <span class="lang-en">CV</span>
@@ -188,7 +192,7 @@
       </h1>
       <p class="page-hero__lead">
         <span class="lang-zh">大模型只会吐 token，是 harness 把 token 变成了能干活的进程。我花了几千行代码从零造了一个编码 Agent，这篇把 loop、上下文压缩、多智能体信箱这些机制全部拆开讲一遍，附我踩过的每一个坑。</span>
-        <span class="lang-en">After months of watching agents amaze me, I built one from scratch — a few thousand lines of Python covering the agent loop, four-layer context compaction and mailbox-based multi-agent collaboration. Every mechanism, taken apart.</span>
+        <span class="lang-en">After months of watching agents amaze me, I built one from scratch — a few thousand lines of Python covering the <a class="concept-link" href="../../concepts/agent-loop/">agent loop</a>, four-layer context compaction and mailbox-based multi-agent collaboration. Every mechanism, taken apart.</span>
       </p>
     </header>
 
@@ -199,13 +203,13 @@
 
           <div class="lang-zh">
             <p>事情是这样的。</p>
-            <p>上个月我在用 DeepSeek 跑一个稍微长一点的任务，一个 agent 帮我改代码，改到一半上下文爆了，它把前面干的事全忘了，然后一本正经地跟我说，我们从头开始吧。</p>
+            <p>上个月我在用 DeepSeek 跑一个稍微长一点的任务，一个 agent 帮我改代码，改到一半<a class="concept-link" href="../../concepts/context-compaction/">上下文</a>爆了，它把前面干的事全忘了，然后一本正经地跟我说，我们从头开始吧。</p>
             <p>我当时就盯着屏幕愣了好几秒。</p>
             <p>不是气，是好奇。它为什么会忘？为什么 Claude Code 跑同样的任务就能记住？这个中间到底隔着一层什么？</p>
-            <p>想了几天我发现一件事，我们对 Agent 的所有惊叹，几乎都发生在「它怎么这么聪明」上，但没人聊过「它为什么不傻」。聪明是模型的事，不傻，是 harness 的事。这个词我在读完几个开源项目的源码之后才真正理解，模型只会吐 token，token 什么都不是，是 harness 负责把它变成一个能干活的进程，决定它什么时候停，帮它调工具，把结果喂回给它，在上下文爆炸之前想办法压缩，在模型犯蠢的时候把它捞回来。</p>
+            <p>想了几天我发现一件事，我们对 Agent 的所有惊叹，几乎都发生在「它怎么这么聪明」上，但没人聊过「它为什么不傻」。聪明是模型的事，不傻，是 <a class="concept-link" href="../../concepts/agent-harness/">harness</a> 的事。这个词我在读完几个开源项目的源码之后才真正理解，模型只会吐 token，token 什么都不是，是 harness 负责把它变成一个能干活的进程，决定它什么时候停，帮它调工具，把结果喂回给它，在上下文爆炸之前想办法压缩，在模型犯蠢的时候把它捞回来。</p>
             <p>这一层没有人给我讲明白过，官方文档里也找不到。</p>
             <p>所以我自己造了一个。</p>
-            <p>花了几个月，几千行 Python，一个能跑通「提问 → 调工具 → 拿结果 → 继续想」完整循环的编码 Agent，工具调用、任务板、多智能体协作、上下文压缩、错误恢复，全都手写了。今天就带你把这套东西拆开看一遍，看完你会发现，那些让你惊叹的 Agent，拆开之后，骨架其实很简单。</p>
+            <p>花了几个月，几千行 Python，一个能跑通「提问 → 调工具 → 拿结果 → 继续想」完整循环的编码 Agent，工具调用、任务板、<a class="concept-link" href="../../concepts/multi-agent/">多智能体</a>协作、上下文压缩、错误恢复，全都手写了。今天就带你把这套东西拆开看一遍，看完你会发现，那些让你惊叹的 Agent，拆开之后，骨架其实很简单。</p>
             <p>先说一个小实验。</p>
             <p>我在写主项目之前，先写了个 352 行的迷你版，单文件，只依赖 openai 库，四个工具，跑一次任务大概花几分钱。这 352 行是我整个认知转变的地方，因为它把「Agent 是什么」压缩到了一个人能一口气读完的长度。</p>
             <p>读完你会发现，Agent 没有魔法。</p>
@@ -223,7 +227,7 @@
             <p>有次我让 agent 跑一个数据清洗任务，它写了一个有 bug 的脚本，跑失败，它改，还是失败，它还改。我在旁边看着终端一行一行往下滚，前两次我觉得它在思考，第三次我就坐直了，第四次我直接按了 Ctrl+C。那天晚上我给 loop 加了无进展检测的 todo，写进了文档，还没实现。</p>
             <p>这件事让我对「Agent 的可靠性」有了很具体的感受，模型不会主动认输，它会一直试，试到你心疼钱为止。你作为 harness 的 author，得替它心疼。</p>
             <p>好，回到 loop 本身，除了循环体，loop 上还挂了三样东西。</p>
-            <p>一是工具分发，26 个内置工具，bash、文件读写编辑、glob、任务板、worktree、MCP，schema 和 handler 分开注册，模型看到的是说明书，程序执行的是真函数。二是 Hooks，四类事件钩子，UserPromptSubmit、PreToolUse、PostToolUse、Stop，权限校验就挂在 PreToolUse 上，bash 执行前会问一句 Allow? [y/N]，这个设计来自我一次真实的惊吓，后面细说。三是事件注入，定时任务、后台任务、团队消息，都可以塞进循环，让 Agent 在「没人理它」的时候也有事干。</p>
+            <p>一是工具分发，26 个内置工具，bash、文件读写编辑、glob、任务板、worktree、MCP，schema 和 handler 分开注册，模型看到的是说明书，程序执行的是真函数。二是 Hooks，四类事件钩子，UserPromptSubmit、PreToolUse、PostToolUse、Stop，<a class="concept-link" href="../../concepts/permission-tiers/">权限</a>校验就挂在 PreToolUse 上，bash 执行前会问一句 Allow? [y/N]，这个设计来自我一次真实的惊吓，后面细说。三是事件注入，定时任务、后台任务、团队消息，都可以塞进循环，让 Agent 在「没人理它」的时候也有事干。</p>
             <p>第二级台阶，上下文压缩。</p>
             <p>这是我认为整个 harness 里最值得抄的一个设计，因为我第一次在真实项目里被上下文爆掉的那一刻，就是文章开头那个瞬间。</p>
             <p>我的方案是四层，一层比一层狠。</p>

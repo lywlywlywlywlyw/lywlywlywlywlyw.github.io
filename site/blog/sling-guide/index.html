@@ -422,7 +422,7 @@
             <h2 id="上篇智能体基础">上篇：智能体基础</h2>
             <h3 id="第-1-章-认识智能体-从会回答到会行动">第 1 章 认识智能体 —— 从会回答，到会行动</h3>
             <p class="guide-label"><strong>1.1 sling 是什么</strong></p>
-            <p>一个能读完源码的编码智能体：一个 agent 循环、九个工具、一个子系统一个文件。它和"聊天机器人"的差别就在第 1 章这张图里：你不只是问，它会真的去<code>read_file</code>、<code>dir</code>、写文件——行动需要权限，这就是后面几章的伏笔。</p>
+            <p>一个能读完源码的编码智能体：一个 agent 循环、九个工具、一个子系统一个文件。它和"聊天机器人"的差别就在第 1 章这张图里：你不只是问，它会真的去<code>read_file</code>、<code>dir</code>、写文件——行动需要<a class="concept-link" href="../../concepts/permission-tiers/">权限</a>，这就是后面几章的伏笔。</p>
             <div class="code-block"><span class="code-lang">powershell</span><pre><code>cd D:\workplace\sling
 uv sync --locked
 uv --version
@@ -503,7 +503,7 @@ uv run --locked sling status   # 看 key 当前从哪来</code></pre></div>
             <ol><li><strong>Original Goal</strong> —— 你最初要什么</li><li><strong>Completed Steps</strong> —— 做了哪些（文件、命令、决策）</li><li><strong>Key Constraints &amp; Discoveries</strong> —— 中途学到的约束</li><li><strong>Current File State</strong> —— 每个改动文件的现状</li><li><strong>Remaining TODOs</strong> —— 剩什么没做</li><li><strong>Critical Data</strong> —— 下一实例必须逐字拿到的值</li></ol>
             <blockquote><p>设计目标：<strong>另一个模型实例只看这 6 段就能无缝接手</strong>。被删的原文留档在<code>sling_history.jsonl</code>。触发截图见第 3 章压缩图。</p></blockquote>
             <hr>
-            <h3 id="第-6-章-多智能体协作-run_subagent">第 6 章 多智能体协作 —— run_subagent</h3>
+            <h3 id="第-6-章-多智能体协作-run_subagent">第 6 章 <a class="concept-link" href="../../concepts/multi-agent/">多智能体</a>协作 —— run_subagent</h3>
             <p>可拆分的子任务交给子智能体，它花自己的轮数，只返回摘要：</p>
             <div class="table-wrap"><table class="post-table"><thead><tr><th>agent_type</th><th>职责</th></tr></thead><tbody><tr><td><code>explore_agent</code></td><td>探查、读文件、定位</td></tr><tr><td><code>coding_agent</code></td><td>写代码、改文件</td></tr><tr><td><code>planning_agent</code></td><td>读+分析、出计划</td></tr></tbody></table></div>
             <p><code>run_subagent</code> 属于 Tier 4 默认要确认的工具——你看它带着任务摘要被批准：</p>
@@ -597,7 +597,7 @@ description: 按城市和天数生成行程
             <h2 id="上篇智能体基础">Part I: Agent foundations</h2>
             <h3 id="第-1-章-认识智能体-从会回答到会行动">Chapter 1 — What is an agent: from answering to acting</h3>
             <p class="guide-label"><strong>1.1 What sling is</strong></p>
-            <p>A coding agent you can read end to end: one agent loop, nine tools, one file per subsystem. The difference from a &quot;chatbot&quot; is the picture in this chapter: you don't just ask, it actually runs <code>read_file</code>, <code>dir</code>, writes files — acting requires permission, which sets up the later chapters.</p>
+            <p>A coding agent you can read end to end: one <a class="concept-link" href="../../concepts/agent-loop/">agent loop</a>, nine tools, one file per subsystem. The difference from a &quot;chatbot&quot; is the picture in this chapter: you don't just ask, it actually runs <code>read_file</code>, <code>dir</code>, writes files — acting requires permission, which sets up the later chapters.</p>
             <div class="code-block"><span class="code-lang">powershell</span><pre><code>cd D:\workplace\sling
 uv sync --locked
 uv --version

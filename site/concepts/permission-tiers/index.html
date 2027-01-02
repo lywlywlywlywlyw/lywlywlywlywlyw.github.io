@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>权限分层 · 刘一苇</title>
+  <meta name="description" content="权限分层指给智能体的每种操作定一个放行等级：只读的（看文件、查状态）直接放行；写文件这类可恢复的，记日志放行；跑命令、动网络这类后果外溢的，停下来问人；删库跑路级别的，默认拒绝。">
+  <meta name="author" content="Yiwei Liu">
+  <meta name="theme-color" content="#0a0e12">
+
+  <link rel="canonical" href="https://lywlywlywlywlyw.github.io/concepts/permission-tiers/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="权限分层">
+  <meta property="og:description" content="权限分层指给智能体的每种操作定一个放行等级：只读的（看文件、查状态）直接放行；写文件这类可恢复的，记日志放行；跑命令、动网络这类后果外溢的，停下来问人；删库跑路级别的，默认拒绝。">
+  <meta property="og:url" content="https://lywlywlywlywlyw.github.io/concepts/permission-tiers/">
+  <meta property="og:image" content="https://lywlywlywlywlyw.github.io/assets/img/profile.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/img/manifest.json">
+
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    .concept__related-title {
+      font-weight: 600;
+      color: #00f0ff;
+      margin-top: 2em;
+      letter-spacing: 0.02em;
+    }
+    .prose p a { color: #4de8ff; }
+  </style>
+
+
+  <!-- Apply saved language before first paint (no flash). -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var value = new URLSearchParams(window.location.search).get("lang");
+        if (value !== "zh" && value !== "en") value = localStorage.getItem("lang");
+        if (value === "en") {
+          d.setAttribute("data-lang", "en");
+          d.setAttribute("lang", "en");
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+  </script>
+
+  <script src="../../assets/js/script.js" defer></script>
+
+  <!-- Post-local styles: tables + code blocks -->
+  <style>
+    .prose .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      color: inherit;
+      font-size: 0.95em;
+    }
+    .prose .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .prose .post-table th,
+    .prose .post-table td {
+      border: 1px solid #2d4152;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: inherit;
+    }
+    .prose .post-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-weight: 600;
+    }
+    .prose .code-block {
+      margin: 1.2em 0;
+    }
+    .prose .code-lang {
+      display: inline-block;
+      font-size: 0.75em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f0ff;
+      margin-bottom: 0.3em;
+    }
+    .prose pre {
+      background: #0e141b;
+      border: 1px solid #2d4152;
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    .prose pre code {
+      font-family: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "headline": "权限分层",
+  "alternativeHeadline": "Permission Tiers",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "author": {
+    "@type": "Person",
+    "name": "Yiwei Liu",
+    "url": "https://github.com/lywlywlywlywlyw"
+  },
+  "description": "权限分层指给智能体的每种操作定一个放行等级：只读的（看文件、查状态）直接放行；写文件这类可恢复的，记日志放行；跑命令、动网络这类后果外溢的，停下来问人；删库跑路级别的，默认拒绝。",
+  "url": "https://lywlywlywlywlyw.github.io/concepts/permission-tiers/",
+  "mainEntityOfPage": "https://lywlywlywlywlyw.github.io/concepts/permission-tiers/",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ],
+  "keywords": "agent harness, AI agent, 核心概念
+}
+  </script>
+</head>
+
+<body class="post-page" data-title-zh="权限分层 · 刘一苇" data-title-en="Permission Tiers · Yiwei Liu">
+
+  <a class="skip-link" href="#main">
+    <span class="lang-zh">跳到主要内容</span>
+    <span class="lang-en">Skip to content</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a class="brand" href="../../" aria-label="刘一苇 / Yiwei Liu — 首页">
+        <picture>
+          <source srcset="../../assets/img/profile.webp" type="image/webp">
+          <img class="brand-avatar" src="../../assets/img/profile.jpg" width="720" height="1196" alt="" decoding="async">
+        </picture>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span class="lang-zh">刘一苇</span>
+            <span class="lang-en">Yiwei Liu</span>
+          </span>
+          <span class="brand-meta">AGENT · HARNESS · CV</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../">
+          <span class="lang-zh">首页</span>
+          <span class="lang-en">Home</span>
+        </a>
+        <a href="../sling-guide/">
+          <span class="lang-zh">sling 文档</span>
+          <span class="lang-en">sling Docs</span>
+        </a>
+        <a href="../../blog/" aria-current="page">
+          <span class="lang-zh">博客</span>
+          <span class="lang-en">Blog</span>
+        </a>
+        <a href="../../concepts/">
+          <span class="lang-zh">概念小抄</span>
+          <span class="lang-en">Concepts</span>
+        </a>
+        <a href="../../cv/">
+          <span class="lang-zh">简历</span>
+          <span class="lang-en">CV</span>
+        </a>
+        <a href="../../#contact">
+          <span class="lang-zh">联系</span>
+          <span class="lang-en">Contact</span>
+        </a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool-button" id="lang-toggle" type="button" aria-label="切换为英文">EN</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main" class="post">
+
+    <!-- ── Post hero ────────────────────────────────────────────────────── -->
+    <header class="container page-hero">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        核心概念 · Concepts
+      </p>
+      <h1>
+        <span class="lang-zh">权限分层</span>
+        <span class="lang-en">Permission Tiers</span>
+      </h1>
+      <p class="page-hero__lead">
+        <span class="lang-zh">权限分层指给智能体的每种操作定一个放行等级：只读的（看文件、查状态）直接放行；写文件这类可恢复的，记日志放行；跑命令、动网络这类后果外溢的，停下来问人；删库跑路级别的，默认拒绝。</span>
+        <span class="lang-en">Permission tiers assign every action an agent can take a clearance level: read-only things (view files, check status) pass through; recoverable writes get logged and pass; things with outward consequences (running commands, network calls) pause and ask a human; the catastrophic category is denied by default.</span>
+      </p>
+    </header>
+
+    <!-- ── Post body ────────────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="container section-inner">
+        <div class="section-body"><article class="prose" itemscope itemtype="https://schema.org/BlogPosting">
+
+          <div class="lang-zh">
+
+                <p>权限分层指给智能体的每种操作定一个放行等级：只读的（看文件、查状态）直接放行；写文件这类可恢复的，记日志放行；跑命令、动网络这类后果外溢的，停下来问人；删库跑路级别的，默认拒绝。</p>
+                <p>它解决的问题是：智能体的能力是模型给的，但每一步该不该执行，决定权必须还在你手里。模型是概率系统，它迟早有一天会在某个不该动手的场景里顺手动手，权限层就是那天兜底的最后一道关。</p>
+                <p>这套思想在 sling 里落成四层权限，在《给智能体装摄像头》里我把同一件事从安全角度又推了一遍：不是限制智能体，是让你能放心用它。</p>
+
+            <p class="concept__related-title">相关文章</p>
+                <p><a href="../blog/sling-guide/">sling 实践指南</a></p>
+                <p><a href="../blog/agent-safety-cameras/">给智能体装摄像头</a></p>
+                <p><a href="../blog/from-coze-to-harness/">从 Coze 到自写 harness</a></p>
+
+          </div>
+
+          <div class="lang-en">
+
+                <p>Permission tiers assign every action an agent can take a clearance level: read-only things (view files, check status) pass through; recoverable writes get logged and pass; things with outward consequences (running commands, network calls) pause and ask a human; the catastrophic category is denied by default.</p>
+                <p>What it solves: the agent's capability comes from the model, but the decision to execute each step has to stay with you. A model is a probabilistic system — sooner or later it will act on its own in a context where it shouldn't. The permission layer is the last line of defense on that day.</p>
+                <p>In sling this becomes the four-tier permission design, and in "installing cameras on agents" I pushed the same idea from the safety angle: not to restrain the agent, but to let you trust it.</p>
+
+            <p class="concept__related-title">Related posts</p>
+                <p><a href="../blog/sling-guide/">sling guide</a></p>
+                <p><a href="../blog/agent-safety-cameras/">installing cameras on agents</a></p>
+                <p><a href="../blog/from-coze-to-harness/">from Coze to my own harness</a></p>
+
+          </div>
+
+        </article>
+
+        <p class="post-backlinks">
+          <a href="../"><span class="lang-zh">← 全部概念</span><span class="lang-en">← All concepts</span></a>
+          ·
+          <a href="../"><span class="lang-zh">← 返回博客列表</span><span class="lang-en">Back to blog</span></a>
+          ·
+          <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        © <span data-current-year>2026</span>
+        <span class="lang-zh">刘一苇</span><span class="lang-en">Yiwei Liu</span>
+        · <span class="lang-zh">纯 HTML / 原生 CSS 构建</span><span class="lang-en">Built with plain HTML / CSS</span>
+      </p>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../../"><span class="lang-zh">首页</span><span class="lang-en">Home</span></a>
+        <a href="../../blog/"><span class="lang-zh">博客</span><span class="lang-en">Blog</span></a>
+        <a href="https://github.com/lywlywlywlywlyw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:yl889@sussex.ac.uk">Email</a>
+        <a href="../../sitemap/"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a>
+      </nav>
+
+    </div>
+  </footer>
+
+</body>
+</html>
