@@ -5,8 +5,15 @@
     <link>https://lywlywlywlywlyw.github.io/blog/</link>
     <description>刘一苇的技术博客：Agent Harness、Python 工程链与踩坑实录。</description>
     <language>zh-CN</language>
-    <lastBuildDate>2027-01-02T23:00:00+08:00</lastBuildDate>
+    <lastBuildDate>2027-01-03T22:00:00+08:00</lastBuildDate>
     <atom:link href="https://lywlywlywlywlyw.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>代码 push 上去之后，到底发生了什么</title>
+      <link>https://lywlywlywlywlyw.github.io/blog/push-then-what/</link>
+      <guid isPermaLink="true">https://lywlywlywlywlyw.github.io/blog/push-then-what/</guid>
+      <pubDate>2027-01-03T22:00:00+08:00</pubDate>
+      <description>朋友学完 git 之后的自然追问，push 敲完然后呢。这篇拆一份真实的 workflow 逐行讲，从触发条件到四个步骤，再讲我前几天刚撞上的那次红叉假警报，CI 失败先看日志，别看红叉。</description>
+    </item>
     <item>
       <title>git 常用操作</title>
       <link>https://lywlywlywlywlyw.github.io/blog/git-daily-commands/</link>
